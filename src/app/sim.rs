@@ -411,6 +411,7 @@ impl App {
             self.sleigh = None;
             self.update_tardis(dt);
             self.update_k9(dt);
+            self.update_enemy(dt);
             return;
         }
         self.update_activity(dt);
@@ -557,6 +558,52 @@ impl App {
             }
         }
         self.next_k9 = self.t + (75.0 + self.rng.next() * 90.0) * FREQ_MUL[self.cfg.freq.min(2)];
+    }
+
+    fn update_enemy(&mut self, dt: f32) {
+        if let Some(enemy) = self.enemy.as_mut() {
+            enemy.age += dt;
+            if enemy.age >= 10.0 {
+                self.enemy = None;
+            }
+        }
+        if self.enemy.is_some() || (!self.enemy_requested && self.t < self.next_enemy) {
+            return;
+        }
+        self.enemy_requested = false;
+        let bars: Vec<(f32, f32, f32, Option<usize>)> = self
+            .anchors
+            .iter()
+            .filter(|(key, anchor)| **key <= 0 && anchor.present() && anchor.r - anchor.l > 300.0)
+            .map(|(_, anchor)| (anchor.l, anchor.r, anchor.t, anchor.z))
+            .collect();
+        for _ in 0..bars.len().min(8) {
+            if bars.is_empty() {
+                break;
+            }
+            let i = (self.rng.next() * bars.len() as f32) as usize % bars.len();
+            let (left, right, y, z) = bars[i];
+            let x = left + 120.0 + self.rng.next() * (right - left - 240.0);
+            let visible = self.surfaces.iter().any(|s| {
+                !s.hidden && x >= s.rect.0 && x <= s.rect.2 && y >= s.rect.1 && y <= s.rect.3
+            });
+            if visible && !covered(&self.wins, z, x, y - 70.0) {
+                self.enemy = Some(EnemyAppearance {
+                    kind: if self.rng.next() < 0.5 {
+                        EnemyKind::Dalek
+                    } else {
+                        EnemyKind::Cyberman
+                    },
+                    x,
+                    y: y + 1.0,
+                    age: 0.0,
+                    z,
+                });
+                break;
+            }
+        }
+        self.next_enemy =
+            self.t + (180.0 + self.rng.next() * 180.0) * FREQ_MUL[self.cfg.freq.min(2)];
     }
 
     pub(crate) fn sleigh_y(&self) -> f32 {

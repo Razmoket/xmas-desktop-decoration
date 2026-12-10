@@ -30,6 +30,21 @@ pub(crate) struct K9Appearance {
     pub(crate) z: Option<usize>,
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum EnemyKind {
+    Dalek,
+    Cyberman,
+}
+
+/// Brève apparition d'un ennemi sur la barre des tâches.
+pub(crate) struct EnemyAppearance {
+    pub(crate) kind: EnemyKind,
+    pub(crate) x: f32,
+    pub(crate) y: f32,
+    pub(crate) age: f32,
+    pub(crate) z: Option<usize>,
+}
+
 pub(crate) const SANTA_K: f32 = 81.0 / SANTA_WALK.h; // père Noël (images de marche): ≈ 81 px de haut à l'écran
 pub(crate) const SANTA_STRIDE: f32 = 80.0; // distance parcourue pendant un cycle complet de 8 images
 pub(crate) const SANTA_SPEED: f32 = 120.0;

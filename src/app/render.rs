@@ -401,6 +401,25 @@ impl App {
         self.reset();
     }
 
+    unsafe fn draw_enemy(&self, enemy: &EnemyAppearance) {
+        let (bitmap, h) = match enemy.kind {
+            EnemyKind::Dalek => (&self.spr.dalek, 104.0),
+            EnemyKind::Cyberman => (&self.spr.cyberman, 104.0),
+        };
+        let opacity = if enemy.age < 0.7 {
+            enemy.age / 0.7
+        } else if enemy.age > 8.5 {
+            ((10.0 - enemy.age) / 1.5).clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        if opacity <= 0.0 || covered(&self.wins, enemy.z, enemy.x, enemy.y - h * 0.5) {
+            return;
+        }
+        let bob = (self.t * 2.8).sin() * 1.2;
+        self.draw_h(bitmap, enemy.x, enemy.y + bob, h, opacity);
+    }
+
     /// Père Noël: marche (cycle selon `dist`) ou salut; `k_mul` et `op` pour l'apparition en fondu/réduction.
     pub(crate) unsafe fn draw_santa(
         &self,
@@ -699,6 +718,11 @@ impl App {
             if let Some(k9) = &self.k9 {
                 if k9.x > vl - 250.0 && k9.x < vr + 250.0 {
                     self.draw_k9(k9);
+                }
+            }
+            if let Some(enemy) = &self.enemy {
+                if enemy.x > vl - 250.0 && enemy.x < vr + 250.0 {
+                    self.draw_enemy(enemy);
                 }
             }
         }

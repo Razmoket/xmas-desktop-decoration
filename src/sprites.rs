@@ -6,6 +6,9 @@ pub(crate) struct Sprites {
     pub(crate) tardis: ID2D1Bitmap1,
     /// Illustration détourée de K9.
     pub(crate) k9: ID2D1Bitmap1,
+    /// Illustrations détourées des ennemis.
+    pub(crate) dalek: ID2D1Bitmap1,
+    pub(crate) cyberman: ID2D1Bitmap1,
     pub(crate) deer: [ID2D1Bitmap1; 4],
     pub(crate) sleigh: ID2D1Bitmap1,
     pub(crate) trees: [ID2D1Bitmap1; 3],
@@ -60,6 +63,8 @@ impl Sprites {
         Ok(Sprites {
             tardis: l(include_bytes!("../assets/tardis.png"))?,
             k9: l(include_bytes!("../assets/k9.png"))?,
+            dalek: l(include_bytes!("../assets/dalek.png"))?,
+            cyberman: l(include_bytes!("../assets/cyberman.png"))?,
             deer: [
                 l(include_bytes!("../assets/reindeer_1.png"))?,
                 l(include_bytes!("../assets/reindeer_2.png"))?,

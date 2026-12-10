@@ -13,6 +13,7 @@ pub(crate) const ID_SANTA: usize = 1003;
 pub(crate) const ID_SLEIGH: usize = 1004;
 pub(crate) const ID_TARDIS: usize = 1005;
 pub(crate) const ID_K9: usize = 1006;
+pub(crate) const ID_ENEMY: usize = 1007;
 pub(crate) const ID_PARTICLE0: usize = 1010; // 1010..=1013: intensité des particules
 pub(crate) const ID_DECOR: usize = 1020;
 pub(crate) const ID_AUTO: usize = 1021;
@@ -147,6 +148,7 @@ pub(crate) fn show_menu(hwnd: HWND, cfg: Settings) {
         } else {
             let _ = AppendMenuW(menu, MF_STRING, ID_TARDIS, w!("Faire apparaître le TARDIS"));
             let _ = AppendMenuW(menu, MF_STRING, ID_K9, w!("Faire passer K9"));
+            let _ = AppendMenuW(menu, MF_STRING, ID_ENEMY, w!("Faire apparaître un ennemi"));
             let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
             let _ = AppendMenuW(menu, MF_POPUP, ambience.0 as usize, w!("Vortex temporel"));
         }
@@ -330,6 +332,9 @@ fn handle_command(app: &mut App, id: usize) {
             app.k9 = None;
             app.k9_requested = false;
             app.next_k9 = app.t + 20.0;
+            app.enemy = None;
+            app.enemy_requested = false;
+            app.next_enemy = app.t + 30.0;
         }
         ID_TOGGLE => {
             app.active = !app.active;
@@ -367,6 +372,7 @@ fn handle_command(app: &mut App, id: usize) {
         ID_SLEIGH => app.next_sleigh = 0.0,
         ID_TARDIS => app.tardis_requested = true,
         ID_K9 => app.k9_requested = true,
+        ID_ENEMY => app.enemy_requested = true,
         _ => {}
     }
 }
