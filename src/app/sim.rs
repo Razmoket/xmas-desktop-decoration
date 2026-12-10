@@ -533,12 +533,24 @@ impl App {
     }
 
     fn update_k9(&mut self, dt: f32) {
+        let doctor_target = self.doctor.as_ref().map(|doctor| (doctor.x - 70.0, doctor.y));
         if let Some(k9) = self.k9.as_mut() {
             k9.age += dt;
-            k9.x += k9.dir * 82.0 * dt;
-            if k9.x < k9.left || k9.x > k9.right {
-                k9.dir = -k9.dir;
-                k9.x = k9.x.clamp(k9.left, k9.right);
+            if k9.follow_doctor {
+                if let Some((target_x, target_y)) = doctor_target {
+                    k9.x += (target_x - k9.x).clamp(-100.0 * dt, 100.0 * dt);
+                    k9.y = target_y;
+                    k9.dir = 1.0;
+                } else {
+                    k9.follow_doctor = false;
+                }
+            }
+            if !k9.follow_doctor {
+                k9.x += k9.dir * 82.0 * dt;
+                if k9.x < k9.left || k9.x > k9.right {
+                    k9.dir = -k9.dir;
+                    k9.x = k9.x.clamp(k9.left, k9.right);
+                }
             }
             if k9.age >= 16.0 {
                 self.k9 = None;
@@ -574,6 +586,7 @@ impl App {
                     left: left + 40.0,
                     right: right - 40.0,
                     z,
+                    follow_doctor: false,
                 });
                 break;
             }
@@ -729,6 +742,25 @@ impl App {
                     age: 0.0,
                     z,
                 });
+                if self.k9.is_none() && self.rng.next() < 0.4 {
+                    let k9_x = if x - 70.0 >= left + 40.0 {
+                        x - 70.0
+                    } else {
+                        x + 70.0
+                    };
+                    if k9_x <= right - 40.0 && !covered(&self.wins, z, k9_x, y - 25.0) {
+                        self.k9 = Some(K9Appearance {
+                            x: k9_x,
+                            y: y + 1.0,
+                            age: 0.0,
+                            dir: if k9_x < x { 1.0 } else { -1.0 },
+                            left: left + 40.0,
+                            right: right - 40.0,
+                            z,
+                            follow_doctor: true,
+                        });
+                    }
+                }
                 break;
             }
         }

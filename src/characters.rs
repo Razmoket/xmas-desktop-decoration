@@ -28,6 +28,7 @@ pub(crate) struct K9Appearance {
     pub(crate) left: f32,
     pub(crate) right: f32,
     pub(crate) z: Option<usize>,
+    pub(crate) follow_doctor: bool,
 }
 
 #[derive(Clone, Copy)]

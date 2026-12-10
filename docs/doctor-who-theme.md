@@ -18,7 +18,7 @@ Les dix-sept silhouettes sont en place : les Docteurs 1 à 15, le Docteur de la 
 
 ### Compagnons
 
-- K9 : patrouille déjà implémentée sur la barre des tâches, avec commande manuelle. L'interaction avec un Docteur viendra avec les personnages.
+- K9 : patrouille sur la barre des tâches, avec commande manuelle. Il rejoint parfois un Docteur et l'accompagne pendant son apparition.
 - Le TARDIS : arrivée avec flash bleu, présence courte, puis départ dans le vortex. Il doit être l'apparition centrale du thème.
 
 ### Ennemis et clins d'œil
