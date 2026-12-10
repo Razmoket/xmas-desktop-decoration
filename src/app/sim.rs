@@ -637,7 +637,7 @@ impl App {
             });
             if visible && !covered(&self.wins, z, x, y - 70.0) {
                 self.doctor = Some(DoctorAppearance {
-                    index: (self.rng.next() * 4.0) as usize,
+                    index: (self.rng.next() * self.spr.doctors.len() as f32) as usize,
                     x,
                     y: y + 1.0,
                     age: 0.0,

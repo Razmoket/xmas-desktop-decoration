@@ -11,8 +11,8 @@ pub(crate) struct Sprites {
     pub(crate) cyberman: ID2D1Bitmap1,
     pub(crate) weeping_angel: ID2D1Bitmap1,
     pub(crate) silence: ID2D1Bitmap1,
-    /// Docteurs 1, 4, 10 et 11, dans cet ordre.
-    pub(crate) doctors: [ID2D1Bitmap1; 4],
+    /// Docteurs 1 à 15, puis Docteur de la Guerre et Docteur Fugitive.
+    pub(crate) doctors: Vec<ID2D1Bitmap1>,
     pub(crate) deer: [ID2D1Bitmap1; 4],
     pub(crate) sleigh: ID2D1Bitmap1,
     pub(crate) trees: [ID2D1Bitmap1; 3],
@@ -71,11 +71,24 @@ impl Sprites {
             cyberman: l(include_bytes!("../assets/cyberman.png"))?,
             weeping_angel: l(include_bytes!("../assets/weeping_angel.png"))?,
             silence: l(include_bytes!("../assets/silence.png"))?,
-            doctors: [
+            doctors: vec![
                 l(include_bytes!("../assets/doctor_01.png"))?,
+                l(include_bytes!("../assets/doctor_02.png"))?,
+                l(include_bytes!("../assets/doctor_03.png"))?,
                 l(include_bytes!("../assets/doctor_04.png"))?,
+                l(include_bytes!("../assets/doctor_05.png"))?,
+                l(include_bytes!("../assets/doctor_06.png"))?,
+                l(include_bytes!("../assets/doctor_07.png"))?,
+                l(include_bytes!("../assets/doctor_08.png"))?,
+                l(include_bytes!("../assets/doctor_09.png"))?,
                 l(include_bytes!("../assets/doctor_10.png"))?,
                 l(include_bytes!("../assets/doctor_11.png"))?,
+                l(include_bytes!("../assets/doctor_12.png"))?,
+                l(include_bytes!("../assets/doctor_13.png"))?,
+                l(include_bytes!("../assets/doctor_14.png"))?,
+                l(include_bytes!("../assets/doctor_15.png"))?,
+                l(include_bytes!("../assets/doctor_war.png"))?,
+                l(include_bytes!("../assets/doctor_fugitive.png"))?,
             ],
             deer: [
                 l(include_bytes!("../assets/reindeer_1.png"))?,

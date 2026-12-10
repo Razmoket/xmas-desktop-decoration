@@ -6,7 +6,7 @@
 
 sneakyXmas is a small resident app that lays a layer of winter magic over your desktop: snow falls and gently piles up on the taskbar and along the top edge of your windows, little Christmas scenes settle in like a miniature village, Santa strolls along the taskbar and his sleigh flies across the screen.
 
-The Razmoket fork adds an experimental Doctor Who theme with a time vortex and appearances by the TARDIS, K9, Daleks, Cybermen, Weeping Angels and the Silence. Four Doctors are recognizable so far (1, 4, 10 and 11); the other incarnations remain to be added.
+The Razmoket fork adds an experimental Doctor Who theme with a time vortex and appearances by the TARDIS, K9, Daleks, Cybermen, Weeping Angels and the Silence. Doctors 1 through 15, the War Doctor and the Fugitive Doctor appear with distinct costumes.
 
 It stays out of your way: clicks go straight through, and as soon as a movie or a game goes fullscreen, everything disappears without disturbing it. ❄️
 

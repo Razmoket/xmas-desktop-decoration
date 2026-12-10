@@ -8,13 +8,13 @@ Ajouter un thème Doctor Who sélectionnable dans le menu, en conservant le mode
 
 Le thème Doctor Who remplace les flocons et leur accumulation par un vortex temporel : particules bleues, cyan et blanches en orbite lente, avec de courtes traînées lumineuses. L'intensité garde les choix Aucune, Légère, Normale et Forte. Il n'y a pas de tas sur les fenêtres ou la barre des tâches.
 
-État actuel : le sélecteur de thème, le vortex, les apparitions du TARDIS et de K9, les rencontres aléatoires ou manuelles des quatre ennemis principaux, et quatre Docteurs reconnaissables (1, 4, 10 et 11) sont implémentés. Les scènes du village, les activités du Père Noël et les restes de neige ne sont pas dessinés dans ce thème ; ils restent mémorisés pour retrouver le mode Noël tel qu'il était.
+État actuel : le sélecteur de thème, le vortex, les apparitions du TARDIS et de K9, les rencontres aléatoires ou manuelles des quatre ennemis principaux, et les Docteurs 1 à 15 avec le Docteur de la Guerre et le Docteur Fugitive sont implémentés. Les scènes du village, les activités du Père Noël et les restes de neige ne sont pas dessinés dans ce thème ; ils restent mémorisés pour retrouver le mode Noël tel qu'il était.
 
 ## Personnages et apparitions à créer
 
 ### Docteurs
 
-Une première série est en place : le premier Docteur (cheveux blancs et tenue édouardienne), le quatrième (chapeau et longue écharpe), le dixième (pardessus et baskets rouges) et le onzième (veste tweed et nœud papillon). Compléter les Docteurs 2, 3, 5 à 9, 12 à 15, le Docteur de la Guerre et le Docteur Fugitive. Les silhouettes doivent se distinguer par les vêtements, la coiffure et les accessoires emblématiques, sans dépendre de détails de visage minuscules.
+Les dix-sept silhouettes sont en place : les Docteurs 1 à 15, le Docteur de la Guerre et le Docteur Fugitive. Elles se distinguent par leurs vêtements, coiffures et accessoires emblématiques, sans dépendre de détails de visage minuscules.
 
 ### Compagnons
 
@@ -33,8 +33,8 @@ Daleks, Cybermen, Anges Pleureurs et Silence ont une première apparition commun
 
 1. Stabiliser le choix de thème et l'ambiance du vortex sans modifier le mode Noël — terminé.
 2. Ajouter le TARDIS et K9 comme premières apparitions — terminé.
-3. Ajouter des Docteurs reconnaissables et les premiers ennemis — première tranche terminée.
-4. Compléter la collection des Docteurs et donner aux Anges Pleureurs et au Silence leurs comportements distinctifs.
+3. Ajouter les Docteurs et les premiers ennemis — terminé.
+4. Donner aux Anges Pleureurs et au Silence leurs comportements distinctifs.
 5. Ajouter des réglages propres au thème seulement si les premières illustrations montrent qu'ils sont utiles.
 
 ## Direction visuelle
