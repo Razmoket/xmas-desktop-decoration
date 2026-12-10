@@ -85,12 +85,25 @@ impl App {
 
     /// Sprite debout de hauteur `h` px, centre-bas en (x, base_y); se balance et « respire » légèrement.
     pub(crate) unsafe fn draw_h(&self, b: &ID2D1Bitmap1, x: f32, base_y: f32, h: f32, op: f32) {
+        self.draw_h_facing(b, x, base_y, h, op, 1.0);
+    }
+
+    /// Variante orientable d'un sprite debout.
+    unsafe fn draw_h_facing(
+        &self,
+        b: &ID2D1Bitmap1,
+        x: f32,
+        base_y: f32,
+        h: f32,
+        op: f32,
+        dir: f32,
+    ) {
         let sz = b.GetPixelSize();
         let k = h / sz.height as f32;
         let phase = x * 0.013 + h * 0.05;
         let sway = (self.t * 0.9 + phase).sin() * 0.012;
         let breathe = 1.0 + (self.t * 1.6 + phase).sin() * 0.012;
-        self.place_rot(x, base_y, k, k * breathe, sway);
+        self.place_rot(x, base_y, dir * k, k * breathe, sway);
         self.spr_op(b, -(sz.width as f32) / 2.0, -(sz.height as f32), 1.0, op);
         self.reset();
     }
@@ -435,7 +448,7 @@ impl App {
             self.reset();
         } else {
             let bob = (self.t * 2.8).sin() * 1.2;
-            self.draw_h(bitmap, enemy.x, enemy.y + bob, h, opacity);
+            self.draw_h_facing(bitmap, enemy.x, enemy.y + bob, h, opacity, enemy.dir);
         }
     }
 

@@ -45,6 +45,9 @@ pub(crate) struct EnemyAppearance {
     pub(crate) y: f32,
     pub(crate) age: f32,
     pub(crate) z: Option<usize>,
+    pub(crate) dir: f32,
+    pub(crate) left: f32,
+    pub(crate) right: f32,
     /// Les Anges et le Silence restent invisibles jusqu'à pouvoir réapparaître ailleurs.
     pub(crate) unseen: bool,
 }

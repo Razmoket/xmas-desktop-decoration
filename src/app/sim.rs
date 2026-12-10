@@ -602,17 +602,33 @@ impl App {
             }
             if !special || !enemy.unseen {
                 enemy.age += dt;
+                let speed = match enemy.kind {
+                    EnemyKind::Dalek => 48.0,
+                    EnemyKind::Cyberman => 34.0,
+                    EnemyKind::WeepingAngel | EnemyKind::Silence => 0.0,
+                };
+                if speed > 0.0 {
+                    enemy.x += enemy.dir * speed * dt;
+                    let left = enemy.left + 130.0;
+                    let right = enemy.right - 130.0;
+                    if enemy.x < left || enemy.x > right {
+                        enemy.dir = -enemy.dir;
+                        enemy.x = enemy.x.clamp(left, right);
+                    }
+                }
             }
             expired = enemy.age >= 10.0;
         }
         if expired {
             self.enemy = None;
         } else if let Some(origin) = relocate_from {
-            if let Some((x, y, z)) = self.random_taskbar_spot(Some(origin)) {
+            if let Some((x, y, z, left, right)) = self.random_taskbar_spot(Some(origin)) {
                 if let Some(enemy) = self.enemy.as_mut() {
                     enemy.x = x;
                     enemy.y = y;
                     enemy.z = z;
+                    enemy.left = left;
+                    enemy.right = right;
                     enemy.unseen = false;
                 }
             }
@@ -627,13 +643,16 @@ impl App {
             2 => EnemyKind::WeepingAngel,
             _ => EnemyKind::Silence,
         };
-        if let Some((x, y, z)) = self.random_taskbar_spot(None) {
+        if let Some((x, y, z, left, right)) = self.random_taskbar_spot(None) {
             self.enemy = Some(EnemyAppearance {
                 kind,
                 x,
                 y,
                 age: 0.0,
                 z,
+                dir: if self.rng.next() < 0.5 { -1.0 } else { 1.0 },
+                left,
+                right,
                 unseen: false,
             });
         }
@@ -642,7 +661,10 @@ impl App {
     }
 
     /// Choisit un point visible sur une barre des tâches, éventuellement éloigné d'une apparition.
-    fn random_taskbar_spot(&mut self, avoid: Option<(f32, f32)>) -> Option<(f32, f32, Option<usize>)> {
+    fn random_taskbar_spot(
+        &mut self,
+        avoid: Option<(f32, f32)>,
+    ) -> Option<(f32, f32, Option<usize>, f32, f32)> {
         let bars: Vec<(f32, f32, f32, Option<usize>)> = self
             .anchors
             .iter()
@@ -666,7 +688,7 @@ impl App {
                 dx * dx + dy * dy >= 220.0 * 220.0
             });
             if visible && far_enough && !covered(&self.wins, z, x, y - 70.0) {
-                return Some((x, y, z));
+                return Some((x, y, z, left, right));
             }
         }
         None
