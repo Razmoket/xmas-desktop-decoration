@@ -590,10 +590,11 @@ impl App {
             });
             if visible && !covered(&self.wins, z, x, y - 70.0) {
                 self.enemy = Some(EnemyAppearance {
-                    kind: if self.rng.next() < 0.5 {
-                        EnemyKind::Dalek
-                    } else {
-                        EnemyKind::Cyberman
+                    kind: match (self.rng.next() * 4.0) as usize {
+                        0 => EnemyKind::Dalek,
+                        1 => EnemyKind::Cyberman,
+                        2 => EnemyKind::WeepingAngel,
+                        _ => EnemyKind::Silence,
                     },
                     x,
                     y: y + 1.0,

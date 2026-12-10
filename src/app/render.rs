@@ -405,6 +405,8 @@ impl App {
         let (bitmap, h) = match enemy.kind {
             EnemyKind::Dalek => (&self.spr.dalek, 104.0),
             EnemyKind::Cyberman => (&self.spr.cyberman, 104.0),
+            EnemyKind::WeepingAngel => (&self.spr.weeping_angel, 108.0),
+            EnemyKind::Silence => (&self.spr.silence, 104.0),
         };
         let opacity = if enemy.age < 0.7 {
             enemy.age / 0.7

@@ -8,7 +8,7 @@ Ajouter un thème Doctor Who sélectionnable dans le menu, en conservant le mode
 
 Le thème Doctor Who remplace les flocons et leur accumulation par un vortex temporel : particules bleues, cyan et blanches en orbite lente, avec de courtes traînées lumineuses. L'intensité garde les choix Aucune, Légère, Normale et Forte. Il n'y a pas de tas sur les fenêtres ou la barre des tâches.
 
-État actuel : le sélecteur de thème, le vortex, les apparitions du TARDIS et de K9, et les rencontres aléatoires ou manuelles de Daleks/Cybermen sont implémentés. Quatre Docteurs reconnaissables (1, 4, 10 et 11) apparaissent aussi de façon aléatoire ou sur commande. Les scènes du village, les activités du Père Noël et les restes de neige ne sont pas dessinés dans ce thème ; ils restent mémorisés pour retrouver le mode Noël tel qu'il était.
+État actuel : le sélecteur de thème, le vortex, les apparitions du TARDIS et de K9, les rencontres aléatoires ou manuelles des quatre ennemis principaux, et quatre Docteurs reconnaissables (1, 4, 10 et 11) sont implémentés. Les scènes du village, les activités du Père Noël et les restes de neige ne sont pas dessinés dans ce thème ; ils restent mémorisés pour retrouver le mode Noël tel qu'il était.
 
 ## Personnages et apparitions à créer
 
@@ -23,9 +23,9 @@ Une première série est en place : le premier Docteur (cheveux blancs et tenue 
 
 ### Ennemis et clins d'œil
 
-Priorité aux Daleks, Cybermen, Anges Pleureurs et Silence. Autres apparitions possibles ensuite : Sontariens, Judoon, Ood, Vashta Nerada ou le Maître.
+Daleks, Cybermen, Anges Pleureurs et Silence ont une première apparition commune, courte et aléatoire, avec une commande pour déclencher une rencontre. Autres apparitions possibles ensuite : Sontariens, Judoon, Ood, Vashta Nerada ou le Maître.
 
-- Les Daleks et les Cybermen ont une première apparition commune, courte et aléatoire, avec une commande pour déclencher une rencontre. Les mouvements dédiés et les répliques courtes viendront ensuite.
+- Enrichir les comportements des Daleks et Cybermen (déplacement, répliques courtes).
 - Les Anges Pleureurs peuvent changer de pose uniquement lorsque leur écran est masqué ou qu'on change de fenêtre ; ce sera une règle de mise en scène, pas du suivi du regard.
 - Le Silence peut disparaître lors d'un changement de fenêtre puis réapparaître ailleurs.
 
@@ -34,7 +34,7 @@ Priorité aux Daleks, Cybermen, Anges Pleureurs et Silence. Autres apparitions p
 1. Stabiliser le choix de thème et l'ambiance du vortex sans modifier le mode Noël — terminé.
 2. Ajouter le TARDIS et K9 comme premières apparitions — terminé.
 3. Ajouter des Docteurs reconnaissables et les premiers ennemis — première tranche terminée.
-4. Compléter la collection des Docteurs, puis ajouter les Anges Pleureurs et le Silence.
+4. Compléter la collection des Docteurs et donner aux Anges Pleureurs et au Silence leurs comportements distinctifs.
 5. Ajouter des réglages propres au thème seulement si les premières illustrations montrent qu'ils sont utiles.
 
 ## Direction visuelle

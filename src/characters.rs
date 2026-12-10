@@ -34,6 +34,8 @@ pub(crate) struct K9Appearance {
 pub(crate) enum EnemyKind {
     Dalek,
     Cyberman,
+    WeepingAngel,
+    Silence,
 }
 
 /// Brève apparition d'un ennemi sur la barre des tâches.

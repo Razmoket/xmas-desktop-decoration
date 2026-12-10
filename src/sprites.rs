@@ -9,6 +9,8 @@ pub(crate) struct Sprites {
     /// Illustrations détourées des ennemis.
     pub(crate) dalek: ID2D1Bitmap1,
     pub(crate) cyberman: ID2D1Bitmap1,
+    pub(crate) weeping_angel: ID2D1Bitmap1,
+    pub(crate) silence: ID2D1Bitmap1,
     /// Docteurs 1, 4, 10 et 11, dans cet ordre.
     pub(crate) doctors: [ID2D1Bitmap1; 4],
     pub(crate) deer: [ID2D1Bitmap1; 4],
@@ -67,6 +69,8 @@ impl Sprites {
             k9: l(include_bytes!("../assets/k9.png"))?,
             dalek: l(include_bytes!("../assets/dalek.png"))?,
             cyberman: l(include_bytes!("../assets/cyberman.png"))?,
+            weeping_angel: l(include_bytes!("../assets/weeping_angel.png"))?,
+            silence: l(include_bytes!("../assets/silence.png"))?,
             doctors: [
                 l(include_bytes!("../assets/doctor_01.png"))?,
                 l(include_bytes!("../assets/doctor_04.png"))?,
