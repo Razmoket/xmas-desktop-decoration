@@ -6,6 +6,8 @@
 
 sneakyXmas est une petite application résidente qui pose par-dessus ton bureau une couche de magie hivernale : la neige tombe, s'accumule doucement sur la barre des tâches et sur le bord de tes fenêtres, des petites scènes de Noël s'installent comme dans un village miniature, le Père Noël se promène sur la barre des tâches et son traîneau traverse l'écran.
 
+Le fork Razmoket ajoute un thème Doctor Who expérimental : vortex temporel, apparition du TARDIS et commande pour le faire apparaître à la demande. Les Docteurs, K9 et les ennemis sont encore à intégrer.
+
 Elle est discrète : les clics passent au travers, et dès qu'un film ou un jeu passe en plein écran, tout disparaît sans le perturber. ❄️
 
 ---
@@ -37,6 +39,7 @@ Clic droit sur l'icône de la zone de notification :
 | Menu | Choix |
 |---|---|
 | **Mode Noël** | active ou désactive tout |
+| **Thème** | Noël · Doctor Who |
 | **Neige** | Aucune · Légère · Normale · Forte |
 | **Décorations** | affiche ou masque les scènes |
 | **Père Noël et traîneau automatiques** | ou bien lancés à la demande |

@@ -11,22 +11,47 @@ pub(crate) const ID_TOGGLE: usize = 1001;
 pub(crate) const ID_QUIT: usize = 1002;
 pub(crate) const ID_SANTA: usize = 1003;
 pub(crate) const ID_SLEIGH: usize = 1004;
-pub(crate) const ID_SNOW0: usize = 1010; // 1010..=1013: aucune, légère, normale, forte
+pub(crate) const ID_TARDIS: usize = 1005;
+pub(crate) const ID_PARTICLE0: usize = 1010; // 1010..=1013: intensité des particules
 pub(crate) const ID_DECOR: usize = 1020;
 pub(crate) const ID_AUTO: usize = 1021;
 pub(crate) const ID_STARTUP: usize = 1022;
 pub(crate) const ID_FREQ0: usize = 1030; // 1030..=1032: rare, normal, fréquent
 pub(crate) const ID_RUN0: usize = 1050; // 1050..=1052: cheminée, renne, chasse-neige
 pub(crate) const ID_PILE0: usize = 1040; // 1040..=1042: fine, normale, épaisse
+pub(crate) const ID_THEME0: usize = 1060; // 1060..=1061: Noël, Doctor Who
 
 /// Enregistre les classes (overlays + fenêtre cachée de l'icône) et crée la fenêtre cachée qui reçoit l'icône et ses messages.
 pub(crate) unsafe fn create_main_window(hinst: HINSTANCE) -> Result<HWND> {
     // Classe des overlays (une fenêtre par écran, créées par l'application).
-    RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(overlay_proc), hInstance: hinst, lpszClassName: w!("SneakyXmasOverlay"), ..Default::default() });
+    RegisterClassW(&WNDCLASSW {
+        lpfnWndProc: Some(overlay_proc),
+        hInstance: hinst,
+        lpszClassName: w!("SneakyXmasOverlay"),
+        ..Default::default()
+    });
     TASKBAR_CREATED.with(|m| m.set(RegisterWindowMessageW(w!("TaskbarCreated"))));
     let main_class = w!("SneakyXmasMain");
-    RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: hinst, lpszClassName: main_class, ..Default::default() });
-    CreateWindowExW(WS_EX_TOOLWINDOW, main_class, w!("sneakyXmas"), WS_POPUP, 0, 0, 0, 0, None, None, hinst, None)
+    RegisterClassW(&WNDCLASSW {
+        lpfnWndProc: Some(wndproc),
+        hInstance: hinst,
+        lpszClassName: main_class,
+        ..Default::default()
+    });
+    CreateWindowExW(
+        WS_EX_TOOLWINDOW,
+        main_class,
+        w!("sneakyXmas"),
+        WS_POPUP,
+        0,
+        0,
+        0,
+        0,
+        None,
+        None,
+        hinst,
+        None,
+    )
 }
 
 pub(crate) fn add_tray(hwnd: HWND) {
@@ -37,7 +62,8 @@ pub(crate) fn add_tray(hwnd: HWND) {
             uID: 1,
             uFlags: NIF_ICON | NIF_MESSAGE | NIF_TIP,
             uCallbackMessage: WM_TRAY,
-            hIcon: house_icon().unwrap_or_else(|| LoadIconW(None, IDI_APPLICATION).unwrap_or_default()),
+            hIcon: house_icon()
+                .unwrap_or_else(|| LoadIconW(None, IDI_APPLICATION).unwrap_or_default()),
             ..Default::default()
         };
         for (i, c) in "sneakyXmas".encode_utf16().enumerate() {
@@ -60,11 +86,22 @@ pub(crate) fn remove_tray(hwnd: HWND) {
 }
 
 /// Sous-menu à choix unique (case ronde sur l'option active).
-unsafe fn radio_items(menu: HMENU, first_id: usize, names: &[windows::core::PCWSTR], current: usize) {
+unsafe fn radio_items(
+    menu: HMENU,
+    first_id: usize,
+    names: &[windows::core::PCWSTR],
+    current: usize,
+) {
     for (i, n) in names.iter().enumerate() {
         let _ = AppendMenuW(menu, MF_STRING, first_id + i, *n);
     }
-    let _ = CheckMenuRadioItem(menu, first_id as u32, (first_id + names.len() - 1) as u32, (first_id + current) as u32, MF_BYCOMMAND.0);
+    let _ = CheckMenuRadioItem(
+        menu,
+        first_id as u32,
+        (first_id + names.len() - 1) as u32,
+        (first_id + current) as u32,
+        MF_BYCOMMAND.0,
+    );
 }
 
 unsafe fn header(menu: HMENU, text: windows::core::PCWSTR) {
@@ -75,20 +112,49 @@ pub(crate) fn show_menu(hwnd: HWND, cfg: Settings) {
     unsafe {
         let Ok(menu) = CreatePopupMenu() else { return };
         let Ok(now) = CreatePopupMenu() else { return };
-        let Ok(snow) = CreatePopupMenu() else { return };
+        let Ok(ambience) = CreatePopupMenu() else {
+            return;
+        };
         let Ok(auto) = CreatePopupMenu() else { return };
-        let chk = |on: bool| if on { MF_STRING | MF_CHECKED } else { MF_STRING };
+        let Ok(theme) = CreatePopupMenu() else { return };
+        let chk = |on: bool| {
+            if on {
+                MF_STRING | MF_CHECKED
+            } else {
+                MF_STRING
+            }
+        };
 
-        // Racine : interrupteur principal, actions immédiates, puis réglages rangés par thème.
-        let _ = AppendMenuW(menu, chk(cfg.active), ID_TOGGLE, w!("Mode Noël activé"));
+        let _ = AppendMenuW(menu, chk(cfg.active), ID_TOGGLE, w!("Décorations activées"));
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
-        let _ = AppendMenuW(menu, MF_POPUP, now.0 as usize, w!("Lancer maintenant"));
+        let _ = AppendMenuW(menu, MF_POPUP, theme.0 as usize, w!("Thème"));
+        radio_items(
+            theme,
+            ID_THEME0,
+            &[w!("Noël"), w!("Doctor Who")],
+            match cfg.theme {
+                Theme::Christmas => 0,
+                Theme::DoctorWho => 1,
+            },
+        );
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
-        let _ = AppendMenuW(menu, MF_POPUP, snow.0 as usize, w!("Neige"));
-        let _ = AppendMenuW(menu, MF_POPUP, auto.0 as usize, w!("Passages automatiques"));
-        let _ = AppendMenuW(menu, chk(cfg.decor), ID_DECOR, w!("Décorations (guirlandes, sapin…)"));
+        if cfg.theme == Theme::Christmas {
+            let _ = AppendMenuW(menu, MF_POPUP, now.0 as usize, w!("Lancer maintenant"));
+            let _ = AppendMenuW(menu, MF_POPUP, ambience.0 as usize, w!("Neige"));
+            let _ = AppendMenuW(menu, MF_POPUP, auto.0 as usize, w!("Passages automatiques"));
+            let _ = AppendMenuW(menu, chk(cfg.decor), ID_DECOR, w!("Décorations du village"));
+        } else {
+            let _ = AppendMenuW(menu, MF_STRING, ID_TARDIS, w!("Faire apparaître le TARDIS"));
+            let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
+            let _ = AppendMenuW(menu, MF_POPUP, ambience.0 as usize, w!("Vortex temporel"));
+        }
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
-        let _ = AppendMenuW(menu, chk(startup_enabled()), ID_STARTUP, w!("Démarrer avec Windows"));
+        let _ = AppendMenuW(
+            menu,
+            chk(startup_enabled()),
+            ID_STARTUP,
+            w!("Démarrer avec Windows"),
+        );
         let _ = AppendMenuW(menu, MF_STRING, ID_QUIT, w!("Quitter"));
 
         // Lancer maintenant
@@ -98,23 +164,60 @@ pub(crate) fn show_menu(hwnd: HWND, cfg: Settings) {
         let _ = AppendMenuW(now, MF_STRING, ID_RUN0 + 1, w!("Renne"));
         let _ = AppendMenuW(now, MF_STRING, ID_RUN0 + 2, w!("Chasse-neige"));
 
-        // Neige : intensité des flocons, puis épaisseur du tas au sol
-        header(snow, w!("Quantité de flocons"));
-        radio_items(snow, ID_SNOW0, &[w!("Aucune"), w!("Légère"), w!("Normale"), w!("Forte")], cfg.snow);
-        let _ = AppendMenuW(snow, MF_SEPARATOR, 0, None);
-        header(snow, w!("Épaisseur de neige au sol"));
-        radio_items(snow, ID_PILE0, &[w!("Fine"), w!("Normale"), w!("Épaisse")], cfg.pile);
+        if cfg.theme == Theme::Christmas {
+            header(ambience, w!("Quantité de flocons"));
+            radio_items(
+                ambience,
+                ID_PARTICLE0,
+                &[w!("Aucune"), w!("Légère"), w!("Normale"), w!("Forte")],
+                cfg.particles,
+            );
+            let _ = AppendMenuW(ambience, MF_SEPARATOR, 0, None);
+            header(ambience, w!("Épaisseur de neige au sol"));
+            radio_items(
+                ambience,
+                ID_PILE0,
+                &[w!("Fine"), w!("Normale"), w!("Épaisse")],
+                cfg.pile,
+            );
+        } else {
+            header(ambience, w!("Intensité des particules"));
+            radio_items(
+                ambience,
+                ID_PARTICLE0,
+                &[w!("Aucune"), w!("Légère"), w!("Normale"), w!("Forte")],
+                cfg.particles,
+            );
+        }
 
         // Passages automatiques : activation, puis fréquence
-        let _ = AppendMenuW(auto, chk(cfg.auto_chars), ID_AUTO, w!("Père Noël et traîneau"));
+        let _ = AppendMenuW(
+            auto,
+            chk(cfg.auto_chars),
+            ID_AUTO,
+            w!("Père Noël et traîneau"),
+        );
         let _ = AppendMenuW(auto, MF_SEPARATOR, 0, None);
         header(auto, w!("Fréquence"));
-        radio_items(auto, ID_FREQ0, &[w!("Rare"), w!("Normale"), w!("Fréquente")], cfg.freq);
+        radio_items(
+            auto,
+            ID_FREQ0,
+            &[w!("Rare"), w!("Normale"), w!("Fréquente")],
+            cfg.freq,
+        );
 
         let mut pt = POINT::default();
         let _ = GetCursorPos(&mut pt);
         let _ = SetForegroundWindow(hwnd);
-        let _ = TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_BOTTOMALIGN, pt.x, pt.y, 0, hwnd, None);
+        let _ = TrackPopupMenu(
+            menu,
+            TPM_RIGHTBUTTON | TPM_BOTTOMALIGN,
+            pt.x,
+            pt.y,
+            0,
+            hwnd,
+            None,
+        );
         let _ = DestroyMenu(menu);
     }
 }
@@ -151,7 +254,7 @@ fn house_icon() -> Option<HICON> {
         }
     }
     rect(&mut px, 3, 15, 29, 17, 0xFFFFFF); // neige sur le bord du toit
-    // Cheminée
+                                            // Cheminée
     rect(&mut px, 21, 5, 25, 11, 0x7A3B22);
     rect(&mut px, 20, 4, 26, 6, 0xFFFFFF);
     // Porte et fenêtre éclairée
@@ -170,7 +273,13 @@ fn house_icon() -> Option<HICON> {
     unsafe {
         let color = CreateBitmap(N as i32, N as i32, 1, 32, Some(px.as_ptr() as *const _));
         let mono = CreateBitmap(N as i32, N as i32, 1, 1, Some(mask.as_ptr() as *const _));
-        let info = ICONINFO { fIcon: true.into(), xHotspot: 0, yHotspot: 0, hbmMask: mono, hbmColor: color };
+        let info = ICONINFO {
+            fIcon: true.into(),
+            xHotspot: 0,
+            yHotspot: 0,
+            hbmMask: mono,
+            hbmColor: color,
+        };
         let icon = CreateIconIndirect(&info).ok();
         let _ = DeleteObject(color);
         let _ = DeleteObject(mono);
@@ -200,6 +309,23 @@ fn with_app(f: impl FnOnce(&mut App)) -> bool {
 /// Commandes du menu qui agissent sur l'application.
 fn handle_command(app: &mut App, id: usize) {
     match id {
+        ID_THEME0..=1061 => {
+            app.cfg.theme = if id == ID_THEME0 {
+                Theme::Christmas
+            } else {
+                Theme::DoctorWho
+            };
+            app.cfg.save();
+            app.vortex_ready = false;
+            app.sparks.clear();
+            app.debris.clear();
+            app.act = None;
+            app.pending = None;
+            app.sleigh = None;
+            app.tardis = None;
+            app.tardis_requested = false;
+            app.next_tardis = app.t + 5.0;
+        }
         ID_TOGGLE => {
             app.active = !app.active;
             app.cfg.active = app.active;
@@ -222,18 +348,29 @@ fn handle_command(app: &mut App, id: usize) {
             app.cfg.pile = id - ID_PILE0;
             app.cfg.save();
         }
-        ID_SNOW0..=1013 => {
-            app.cfg.snow = id - ID_SNOW0;
+        ID_PARTICLE0..=1013 => {
+            app.cfg.particles = id - ID_PARTICLE0;
+            if app.cfg.theme == Theme::DoctorWho {
+                app.vortex_ready = false;
+            }
             app.cfg.save();
         }
-        ID_RUN0..=1052 => app.pending = Some([ActKind::Chimney, ActKind::Reindeer, ActKind::Plow][id - ID_RUN0]),
+        ID_RUN0..=1052 => {
+            app.pending = Some([ActKind::Chimney, ActKind::Reindeer, ActKind::Plow][id - ID_RUN0])
+        }
         ID_SANTA => app.next_santa = 0.0,
         ID_SLEIGH => app.next_sleigh = 0.0,
+        ID_TARDIS => app.tardis_requested = true,
         _ => {}
     }
 }
 
-pub(crate) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+pub(crate) unsafe extern "system" fn wndproc(
+    hwnd: HWND,
+    msg: u32,
+    wp: WPARAM,
+    lp: LPARAM,
+) -> LRESULT {
     // L'explorateur a redémarré (plantage, « Redémarrer l'explorateur »): on remet l'icône, sinon plus de menu ni de « Quitter ».
     if is_taskbar_created(msg, TASKBAR_CREATED.with(|m| m.get())) {
         add_tray(hwnd);
@@ -279,7 +416,12 @@ pub(crate) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, l
 }
 
 /// Fenêtre d'un overlay: ne fait rien (insensible aux clics); sa destruction ne quitte pas l'application.
-pub(crate) unsafe extern "system" fn overlay_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+pub(crate) unsafe extern "system" fn overlay_proc(
+    hwnd: HWND,
+    msg: u32,
+    wp: WPARAM,
+    lp: LPARAM,
+) -> LRESULT {
     // Écrans de DPI différents: sans cela Windows redimensionne l'overlay (rectangle « suggéré »), qui ne couvre plus son écran.
     if msg == WM_DPICHANGED {
         return LRESULT(0);
@@ -295,6 +437,9 @@ mod tests {
     fn taskbar_created_detection() {
         assert!(is_taskbar_created(0xC123, 0xC123));
         assert!(!is_taskbar_created(0xC123, 0xC124));
-        assert!(!is_taskbar_created(0, 0), "message 0 jamais confondu avec un message non enregistré");
+        assert!(
+            !is_taskbar_created(0, 0),
+            "message 0 jamais confondu avec un message non enregistré"
+        );
     }
 }

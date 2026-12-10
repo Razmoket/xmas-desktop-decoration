@@ -5,8 +5,7 @@ pub(crate) const BUMP_SIGMA: f32 = 5.0; // largeur (en colonnes) de la bosse dé
 pub(crate) const BUMP_AMP: f32 = 0.5; // hauteur (px) de cette bosse
 pub(crate) const REPOSE: f32 = 1.0; // pente maximale entre colonnes voisines (angle d'éboulement)
 
-
-pub(crate) struct Flake {
+pub(crate) struct Particle {
     pub(crate) x: f32,
     pub(crate) y: f32,
     pub(crate) r: f32,
@@ -49,10 +48,15 @@ pub(crate) fn floor_h(seed: u32, i: usize) -> f32 {
     (2.4 + 1.1 * (x * 0.045 + s1).sin() + 0.7 * (x * 0.13 + s2).sin()).max(1.2)
 }
 
-
-
 /// Gerbe de neige projetée vers le haut autour de `x` (Éruption, enfoncement).
-pub(crate) fn snow_burst(debris: &mut Vec<Debris>, rng: &mut Rng, x: f32, y: f32, hw: f32, n: usize) {
+pub(crate) fn snow_burst(
+    debris: &mut Vec<Debris>,
+    rng: &mut Rng,
+    x: f32,
+    y: f32,
+    hw: f32,
+    n: usize,
+) {
     for _ in 0..n {
         if debris.len() >= 600 {
             break;

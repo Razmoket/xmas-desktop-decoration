@@ -8,8 +8,8 @@ mod surface;
 
 pub(crate) use surface::Surface;
 
-/// Nombre de flocons préparés (le réglage de neige et le nombre d'écrans en utilisent une partie).
-pub(crate) const FLAKE_POOL: usize = 1600;
+/// Nombre de particules préparées (le réglage d’ambiance et le nombre d’écrans en utilisent une partie).
+pub(crate) const PARTICLE_POOL: usize = 1600;
 
 pub(crate) struct App {
     /// Fenêtre cachée qui reçoit l'icône de notification et ses messages.
@@ -35,7 +35,8 @@ pub(crate) struct App {
     /// Plan de décoration de la barre des tâches (recalculé quand la longueur du terrain change).
     pub(crate) tb_plan: Vec<TbItem>,
     pub(crate) tb_plan_len: f32,
-    pub(crate) pile_cache: RefCell<HashMap<isize, (u64, f32, Vec<(ID2D1PathGeometry, ID2D1PathGeometry)>)>>,
+    pub(crate) pile_cache:
+        RefCell<HashMap<isize, (u64, f32, Vec<(ID2D1PathGeometry, ID2D1PathGeometry)>)>>,
     pub(crate) factory: ID2D1Factory1,
     pub(crate) round: ID2D1StrokeStyle,
     pub(crate) spr: Sprites,
@@ -50,10 +51,15 @@ pub(crate) struct App {
     pub(crate) next_santa: f32,
     pub(crate) sleigh: Option<(f32, f32)>,
     pub(crate) next_sleigh: f32,
+    pub(crate) tardis: Option<TardisAppearance>,
+    pub(crate) next_tardis: f32,
+    pub(crate) tardis_requested: bool,
     pub(crate) dcomp: IDCompositionDevice,
     pub(crate) w: f32,
     pub(crate) h: f32,
-    pub(crate) flakes: Vec<Flake>,
+    pub(crate) particles: Vec<Particle>,
+    /// Les particules du vortex sont distribuées au premier tick après le choix du thème.
+    pub(crate) vortex_ready: bool,
     pub(crate) rng: Rng,
     pub(crate) t: f32,
     pub(crate) active: bool,
@@ -71,7 +77,14 @@ thread_local! { pub(crate) static APP: RefCell<Option<App>> = const { RefCell::n
 
 /// Vrai si l'erreur signifie que le périphérique graphique est perdu (il faut tout recréer).
 pub(crate) fn is_device_lost(e: &windows::core::Error) -> bool {
-    [DXGI_ERROR_DEVICE_REMOVED, DXGI_ERROR_DEVICE_RESET, DXGI_ERROR_DEVICE_HUNG, DXGI_ERROR_DRIVER_INTERNAL_ERROR, D2DERR_RECREATE_TARGET].contains(&e.code())
+    [
+        DXGI_ERROR_DEVICE_REMOVED,
+        DXGI_ERROR_DEVICE_RESET,
+        DXGI_ERROR_DEVICE_HUNG,
+        DXGI_ERROR_DRIVER_INTERNAL_ERROR,
+        D2DERR_RECREATE_TARGET,
+    ]
+    .contains(&e.code())
 }
 
 impl App {
@@ -111,11 +124,24 @@ impl App {
             let d2d_dev = d2d_factory.CreateDevice(&dxgi_dev)?;
             let ctx = d2d_dev.CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE)?;
             let brush = ctx.CreateSolidColorBrush(
-                &D2D1_COLOR_F { r: 1.0, g: 1.0, b: 1.0, a: 0.9 },
+                &D2D1_COLOR_F {
+                    r: 1.0,
+                    g: 1.0,
+                    b: 1.0,
+                    a: 0.9,
+                },
                 None,
             )?;
 
-            let pen = ctx.CreateSolidColorBrush(&D2D1_COLOR_F { r: 1.0, g: 1.0, b: 1.0, a: 1.0 }, None)?;
+            let pen = ctx.CreateSolidColorBrush(
+                &D2D1_COLOR_F {
+                    r: 1.0,
+                    g: 1.0,
+                    b: 1.0,
+                    a: 1.0,
+                },
+                None,
+            )?;
             let spr = Sprites::load(&ctx)?;
             let round = d2d_factory.cast::<ID2D1Factory>()?.CreateStrokeStyle(
                 &D2D1_STROKE_STYLE_PROPERTIES {
@@ -133,11 +159,21 @@ impl App {
             let dcomp: IDCompositionDevice = DCompositionCreateDevice(&dxgi_dev)?;
 
             let mut rng = Rng(0x2545F4914F6CDD1D);
-            let flakes = (0..FLAKE_POOL)
-                .map(|_| Flake { x: 0.0, y: 0.0, r: 1.5 + rng.next() * 3.5, speed: 30.0 + rng.next() * 60.0, phase: rng.next() * 6.28 })
+            let particles = (0..PARTICLE_POOL)
+                .map(|_| Particle {
+                    x: 0.0,
+                    y: 0.0,
+                    r: 1.5 + rng.next() * 3.5,
+                    speed: 30.0 + rng.next() * 60.0,
+                    phase: rng.next() * 6.28,
+                })
                 .collect();
 
-            let salt = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.subsec_nanos()).unwrap_or(1) | 1;
+            let salt = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.subsec_nanos())
+                .unwrap_or(1)
+                | 1;
             let mut app = App {
                 hwnd,
                 hinst,
@@ -168,10 +204,14 @@ impl App {
                 next_santa: 12.0,
                 sleigh: None,
                 next_sleigh: 40.0,
+                tardis: None,
+                next_tardis: 20.0,
+                tardis_requested: false,
                 dcomp,
                 w: 1920.0,
                 h: 1080.0,
-                flakes,
+                particles,
+                vortex_ready: false,
                 rng,
                 t: 0.0,
                 active: true,
@@ -188,7 +228,6 @@ impl App {
             Ok(app)
         }
     }
-
 }
 
 #[cfg(test)]
@@ -197,7 +236,13 @@ mod tests {
 
     #[test]
     fn device_loss_errors_are_recognized() {
-        for hr in [DXGI_ERROR_DEVICE_REMOVED, DXGI_ERROR_DEVICE_RESET, DXGI_ERROR_DEVICE_HUNG, DXGI_ERROR_DRIVER_INTERNAL_ERROR, D2DERR_RECREATE_TARGET] {
+        for hr in [
+            DXGI_ERROR_DEVICE_REMOVED,
+            DXGI_ERROR_DEVICE_RESET,
+            DXGI_ERROR_DEVICE_HUNG,
+            DXGI_ERROR_DRIVER_INTERNAL_ERROR,
+            D2DERR_RECREATE_TARGET,
+        ] {
             assert!(is_device_lost(&windows::core::Error::from(hr)), "{hr:?}");
         }
     }

@@ -65,38 +65,213 @@ struct SheetDef {
     bake: f32,
 }
 const fn sheet(file: &'static str, rows: usize, seqs: &'static [SeqDef]) -> SheetDef {
-    SheetDef { file, rows, seqs, objs: &[], bake: BAKE }
+    SheetDef {
+        file,
+        rows,
+        seqs,
+        objs: &[],
+        bake: BAKE,
+    }
 }
-const fn objects(file: &'static str, rows: usize, objs: &'static [&'static [&'static str]], bake: f32) -> SheetDef {
-    SheetDef { file, rows, seqs: &[], objs, bake }
+const fn objects(
+    file: &'static str,
+    rows: usize,
+    objs: &'static [&'static [&'static str]],
+    bake: f32,
+) -> SheetDef {
+    SheetDef {
+        file,
+        rows,
+        seqs: &[],
+        objs,
+        bake,
+    }
 }
 const fn sq(name: &'static str, n: usize, anchor: Anchor, scale: Scale, clip: bool) -> SeqDef {
-    SeqDef { name, n, anchor, scale, clip }
+    SeqDef {
+        name,
+        n,
+        anchor,
+        scale,
+        clip,
+    }
 }
 const SHEETS: [SheetDef; 19] = [
-    sheet("deer_emerge.png", 1, &[sq("deer_emerge", 7, Anchor::SlotLastFur, Scale::ToDeer, false)]),
-    sheet("deer_idle.png", 1, &[sq("deer_idle", 6, Anchor::Fur, Scale::ToDeer, false)]),
-    sheet("deer_play.png", 1, &[sq("deer_play", 6, Anchor::Fur, Scale::ToDeer, false)]),
-    sheet("deer_leave.png", 1, &[sq("deer_leave", 6, Anchor::SlotFirstFur, Scale::ToDeer, false)]),
-    sheet("santa_chimney_out.png", 1, &[sq("santa_chimney_out", 7, Anchor::Slot, Scale::ToSanta, true)]),
-    sheet("santa_land_surprised.png", 2, &[sq("santa_land", 4, Anchor::Suit, Scale::Base, false), sq("santa_surprised", 5, Anchor::Suit, Scale::Base, false)]),
-    sheet("santa_push.png", 2, &[sq("santa_push", 10, Anchor::Suit, Scale::Base, false)]),
+    sheet(
+        "deer_emerge.png",
+        1,
+        &[sq(
+            "deer_emerge",
+            7,
+            Anchor::SlotLastFur,
+            Scale::ToDeer,
+            false,
+        )],
+    ),
+    sheet(
+        "deer_idle.png",
+        1,
+        &[sq("deer_idle", 6, Anchor::Fur, Scale::ToDeer, false)],
+    ),
+    sheet(
+        "deer_play.png",
+        1,
+        &[sq("deer_play", 6, Anchor::Fur, Scale::ToDeer, false)],
+    ),
+    sheet(
+        "deer_leave.png",
+        1,
+        &[sq(
+            "deer_leave",
+            6,
+            Anchor::SlotFirstFur,
+            Scale::ToDeer,
+            false,
+        )],
+    ),
+    sheet(
+        "santa_chimney_out.png",
+        1,
+        &[sq(
+            "santa_chimney_out",
+            7,
+            Anchor::Slot,
+            Scale::ToSanta,
+            true,
+        )],
+    ),
+    sheet(
+        "santa_land_surprised.png",
+        2,
+        &[
+            sq("santa_land", 4, Anchor::Suit, Scale::Base, false),
+            sq("santa_surprised", 5, Anchor::Suit, Scale::Base, false),
+        ],
+    ),
+    sheet(
+        "santa_push.png",
+        2,
+        &[sq("santa_push", 10, Anchor::Suit, Scale::Base, false)],
+    ),
     // Marche (8 images + salut): ancre au centre du costume, dessin posé sur le bord bas.
-    sheet("santa_walk.png", 2, &[sq("santa_walk", 8, Anchor::Suit, Scale::Base, false), sq("santa_wave", 1, Anchor::Suit, Scale::Base, false)]),
+    sheet(
+        "santa_walk.png",
+        2,
+        &[
+            sq("santa_walk", 8, Anchor::Suit, Scale::Base, false),
+            sq("santa_wave", 1, Anchor::Suit, Scale::Base, false),
+        ],
+    ),
     // Traîneau (père Noël inclus) et galop du renne: même réduction pour garder leurs proportions.
-    SheetDef { file: "sleigh_santa.png", rows: 1, seqs: &[sq("sleigh", 1, Anchor::Left, Scale::Base, false)], objs: &[], bake: SLEIGH_BAKE },
-    SheetDef { file: "sleigh_deer_gallop.png", rows: 1, seqs: &[sq("reindeer", 4, Anchor::Fur, Scale::Base, false)], objs: &[], bake: SLEIGH_BAKE },
+    SheetDef {
+        file: "sleigh_santa.png",
+        rows: 1,
+        seqs: &[sq("sleigh", 1, Anchor::Left, Scale::Base, false)],
+        objs: &[],
+        bake: SLEIGH_BAKE,
+    },
+    SheetDef {
+        file: "sleigh_deer_gallop.png",
+        rows: 1,
+        seqs: &[sq("reindeer", 4, Anchor::Fur, Scale::Base, false)],
+        objs: &[],
+        bake: SLEIGH_BAKE,
+    },
     // Décor: indices d'assets existants (ico_NN, tree_N, ch_*, wr_*), dans l'ordre de lecture de la planche.
-    objects("deco_trees_gifts.png", 2, &[&["tree_2", "ico_01"], &["tree_1", "ico_02"], &["tree_3", "ico_03"], &["ico_04"], &["ico_05"], &["ico_06"], &["ico_18"], &["ico_16"]], BAKE),
-    objects("deco_ornaments.png", 2, &[&["ico_07"], &["ico_08"], &["ico_09"], &["ico_10"], &["ico_11"], &["ico_13"], &["ico_14"], &["ico_15"]], BAKE),
-    objects("deco_sweets_gear.png", 2, &[&["ico_19", "ic_3"], &["ico_20"], &["ico_21"], &["ico_27"], &["ico_28"], &["ico_29"], &["ico_30"], &["ico_17"]], BAKE),
-    objects("deco_village_snow.png", 2, &[&["ico_37"], &["ico_36"], &["ico_38"], &["ico_39"], &["ico_40"], &["ico_31"], &["ico_32"], &["ico_33"]], BAKE),
+    objects(
+        "deco_trees_gifts.png",
+        2,
+        &[
+            &["tree_2", "ico_01"],
+            &["tree_1", "ico_02"],
+            &["tree_3", "ico_03"],
+            &["ico_04"],
+            &["ico_05"],
+            &["ico_06"],
+            &["ico_18"],
+            &["ico_16"],
+        ],
+        BAKE,
+    ),
+    objects(
+        "deco_ornaments.png",
+        2,
+        &[
+            &["ico_07"],
+            &["ico_08"],
+            &["ico_09"],
+            &["ico_10"],
+            &["ico_11"],
+            &["ico_13"],
+            &["ico_14"],
+            &["ico_15"],
+        ],
+        BAKE,
+    ),
+    objects(
+        "deco_sweets_gear.png",
+        2,
+        &[
+            &["ico_19", "ic_3"],
+            &["ico_20"],
+            &["ico_21"],
+            &["ico_27"],
+            &["ico_28"],
+            &["ico_29"],
+            &["ico_30"],
+            &["ico_17"],
+        ],
+        BAKE,
+    ),
+    objects(
+        "deco_village_snow.png",
+        2,
+        &[
+            &["ico_37"],
+            &["ico_36"],
+            &["ico_38"],
+            &["ico_39"],
+            &["ico_40"],
+            &["ico_31"],
+            &["ico_32"],
+            &["ico_33"],
+        ],
+        BAKE,
+    ),
     objects("deco_wreath_gifts.png", 1, &[&["wr_1"], &["wr_2"]], BAKE),
-    objects("char_standing_v1.png", 2, &[&["ch_p1"], &["ch_p2"], &["ch_p3"], &["ch_p4"], &["ch_p5"], &["ch_p6"]], BAKE),
+    objects(
+        "char_standing_v1.png",
+        2,
+        &[
+            &["ch_p1"],
+            &["ch_p2"],
+            &["ch_p3"],
+            &["ch_p4"],
+            &["ch_p5"],
+            &["ch_p6"],
+        ],
+        BAKE,
+    ),
     objects("char_snowmen_pair.png", 1, &[&["ch_s1"], &["ch_s2"]], BAKE),
-    objects("char_heads_v1.png", 1, &[&["ico_22"], &["ico_23"], &["ico_24"], &["ico_25"], &["ico_26"]], BAKE),
+    objects(
+        "char_heads_v1.png",
+        1,
+        &[
+            &["ico_22"],
+            &["ico_23"],
+            &["ico_24"],
+            &["ico_25"],
+            &["ico_26"],
+        ],
+        BAKE,
+    ),
     // Guirlandes (bandes larges): réduction plus forte, elles sont dessinées à ~30 px de haut.
-    objects("deco_garland_strips.png", 2, &[&["garland_1"], &["garland_2"]], GARLAND_BAKE),
+    objects(
+        "deco_garland_strips.png",
+        2,
+        &[&["garland_1"], &["garland_2"]],
+        GARLAND_BAKE,
+    ),
 ];
 
 // ---------------------------------------------------------------- utilitaires
@@ -165,7 +340,11 @@ fn key(img: &mut RgbaImage) -> (usize, usize) {
     // Couleur du fond de la planche: médiane des 30 premières lignes (le magenta varie un peu d'une planche à l'autre).
     let mut bg = [0.0f32; 3];
     for c in 0..3 {
-        let mut v: Vec<u8> = img.enumerate_pixels().filter(|(_, y, _)| *y < 30).map(|(_, _, p)| p[c]).collect();
+        let mut v: Vec<u8> = img
+            .enumerate_pixels()
+            .filter(|(_, y, _)| *y < 30)
+            .map(|(_, _, p)| p[c])
+            .collect();
         v.sort();
         bg[c] = v[v.len() / 2] as f32;
     }
@@ -184,7 +363,12 @@ fn key(img: &mut RgbaImage) -> (usize, usize) {
         } else if a < 0.06 {
             [0.0; 3]
         } else {
-            [(r - (1.0 - a) * bg[0]) / a, (g - (1.0 - a) * bg[1]) / a, (b - (1.0 - a) * bg[2]) / a].map(|v| v.clamp(0.0, 255.0))
+            [
+                (r - (1.0 - a) * bg[0]) / a,
+                (g - (1.0 - a) * bg[1]) / a,
+                (b - (1.0 - a) * bg[2]) / a,
+            ]
+            .map(|v| v.clamp(0.0, 255.0))
         };
     }
     // Halos: pixels peu opaques éloignés du coeur opaque (ombres, lueurs du fond), sauf neige blanche.
@@ -196,7 +380,13 @@ fn key(img: &mut RgbaImage) -> (usize, usize) {
         }
         // Frange rose clair (reste de la lueur rosée de la planche de la cheminée): rejetée.
         let f = fg[i];
-        if alpha[i] < 0.97 && f[0] >= 220.0 && f[1] >= 130.0 && f[1] < 215.0 && (f[1] - f[2]).abs() < 25.0 && f[0] - f[1] > 30.0 {
+        if alpha[i] < 0.97
+            && f[0] >= 220.0
+            && f[1] >= 130.0
+            && f[1] < 215.0
+            && (f[1] - f[2]).abs() < 25.0
+            && f[0] - f[1] > 30.0
+        {
             alpha[i] = 0.0;
         }
         if alpha[i] < 0.06 {
@@ -225,7 +415,12 @@ fn key(img: &mut RgbaImage) -> (usize, usize) {
         *p = if alpha[i] == 0.0 {
             Rgba([0, 0, 0, 0])
         } else {
-            Rgba([fg[i][0].round() as u8, fg[i][1].round() as u8, fg[i][2].round() as u8, (alpha[i] * 255.0).round() as u8])
+            Rgba([
+                fg[i][0].round() as u8,
+                fg[i][1].round() as u8,
+                fg[i][2].round() as u8,
+                (alpha[i] * 255.0).round() as u8,
+            ])
         };
     }
     (recolored, hardened)
@@ -292,7 +487,9 @@ fn gap(a: (i32, i32, i32, i32), b: (i32, i32, i32, i32)) -> i32 {
 fn segment(sheet: &RgbaImage, rows: usize, expect: usize, name: &str) -> Vec<Raw> {
     let wi = sheet.width() as i32;
     let (lab, comps) = components(sheet, 6);
-    let big: Vec<usize> = (0..comps.len()).filter(|&i| (comps[i].bb.2 - comps[i].bb.0) * (comps[i].bb.3 - comps[i].bb.1) >= 4000).collect();
+    let big: Vec<usize> = (0..comps.len())
+        .filter(|&i| (comps[i].bb.2 - comps[i].bb.0) * (comps[i].bb.3 - comps[i].bb.1) >= 4000)
+        .collect();
     // Débris -> image la plus proche.
     let mut owner: Vec<usize> = vec![usize::MAX; comps.len()];
     for &b in &big {
@@ -306,7 +503,11 @@ fn segment(sheet: &RgbaImage, rows: usize, expect: usize, name: &str) -> Vec<Raw
         if area < 12 {
             continue; // poussière
         }
-        match big.iter().map(|&b| (gap(comps[i].bb, comps[b].bb), b)).min() {
+        match big
+            .iter()
+            .map(|&b| (gap(comps[i].bb, comps[b].bb), b))
+            .min()
+        {
             Some((d, b)) if d <= 120 => owner[i] = b,
             _ => println!("  {name}: débris ignoré {:?}", comps[i].bb),
         }
@@ -323,7 +524,12 @@ fn segment(sheet: &RgbaImage, rows: usize, expect: usize, name: &str) -> Vec<Raw
         }
         groups.push((b, bb));
     }
-    assert_eq!(groups.len(), expect, "{name}: {} images détectées au lieu de {expect}", groups.len());
+    assert_eq!(
+        groups.len(),
+        expect,
+        "{name}: {} images détectées au lieu de {expect}",
+        groups.len()
+    );
     // Ordre: rangée (moitié de la planche pour 2 rangées), puis x.
     let hh = sheet.height() as i32;
     let row_of = |bb: &(i32, i32, i32, i32)| (((bb.1 + bb.3) / 2) * rows as i32 / hh) as usize;
@@ -352,13 +558,29 @@ fn segment(sheet: &RgbaImage, rows: usize, expect: usize, name: &str) -> Vec<Raw
             let mut t = (i32::MAX, i32::MAX, i32::MIN, i32::MIN);
             for (x, y, p) in f.enumerate_pixels() {
                 if p[3] > 16 {
-                    t = (t.0.min(x as i32), t.1.min(y as i32), t.2.max(x as i32 + 1), t.3.max(y as i32 + 1));
+                    t = (
+                        t.0.min(x as i32),
+                        t.1.min(y as i32),
+                        t.2.max(x as i32 + 1),
+                        t.3.max(y as i32 + 1),
+                    );
                 }
             }
-            let c = image::imageops::crop_imm(&f, t.0 as u32, t.1 as u32, (t.2 - t.0) as u32, (t.3 - t.1) as u32).to_image();
+            let c = image::imageops::crop_imm(
+                &f,
+                t.0 as u32,
+                t.1 as u32,
+                (t.2 - t.0) as u32,
+                (t.3 - t.1) as u32,
+            )
+            .to_image();
             // y0 relatif à la rangée (les rangées d'une même séquence ont le même sol).
             let row = row_of(bb) as i32;
-            Raw { img: c, x0: bb.0 + t.0, y0: bb.1 + t.1 - row * hh / rows as i32 }
+            Raw {
+                img: c,
+                x0: bb.0 + t.0,
+                y0: bb.1 + t.1 - row * hh / rows as i32,
+            }
         })
         .collect()
 }
@@ -430,7 +652,12 @@ fn resize(img: &RgbaImage, nw: u32, nh: u32) -> RgbaImage {
     let mut src = vec![[0.0f32; 4]; w * h];
     for (i, p) in img.pixels().enumerate() {
         let a = p[3] as f32 / 255.0;
-        src[i] = [p[0] as f32 * a, p[1] as f32 * a, p[2] as f32 * a, p[3] as f32];
+        src[i] = [
+            p[0] as f32 * a,
+            p[1] as f32 * a,
+            p[2] as f32 * a,
+            p[3] as f32,
+        ];
     }
     let pass = |src: &[[f32; 4]], sw: usize, sh: usize, nw: usize, horiz: bool| -> Vec<[f32; 4]> {
         let (ow, oh) = if horiz { (nw, sh) } else { (sw, nw) };
@@ -452,7 +679,11 @@ fn resize(img: &RgbaImage, nw: u32, nh: u32) -> RgbaImage {
             for t in 0..other {
                 let mut acc = [0.0f32; 4];
                 for &(s, wgt) in &ws {
-                    let p = if horiz { src[t * sw + s] } else { src[s * sw + t] };
+                    let p = if horiz {
+                        src[t * sw + s]
+                    } else {
+                        src[s * sw + t]
+                    };
                     for k in 0..4 {
                         acc[k] += p[k] * wgt / tot;
                     }
@@ -484,7 +715,11 @@ fn resize(img: &RgbaImage, nw: u32, nh: u32) -> RgbaImage {
 fn composite_on(frames: &[RgbaImage], bg: [u8; 3], zoom: u32) -> RgbaImage {
     let hmax = frames.iter().map(|f| f.height()).max().unwrap_or(0);
     let wtot: u32 = frames.iter().map(|f| f.width() + 6).sum();
-    let mut sheet = RgbaImage::from_pixel(wtot * zoom, (hmax + 6) * zoom, Rgba([bg[0], bg[1], bg[2], 255]));
+    let mut sheet = RgbaImage::from_pixel(
+        wtot * zoom,
+        (hmax + 6) * zoom,
+        Rgba([bg[0], bg[1], bg[2], 255]),
+    );
     let mut x0 = 0;
     for f in frames {
         for (x, y, p) in f.enumerate_pixels() {
@@ -503,6 +738,40 @@ fn composite_on(frames: &[RgbaImage], bg: [u8; 3], zoom: u32) -> RgbaImage {
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();
+    if a.get(1).is_some_and(|v| v == "cutout") {
+        if a.len() < 4 {
+            eprintln!("usage: atlas cutout <image magenta> <image png détourée>");
+            std::process::exit(2);
+        }
+        let mut img = image::open(&a[2]).unwrap().to_rgba8();
+        let (recolored, hardened) = key(&mut img);
+        let bounds: Option<(u32, u32, u32, u32)> = img
+            .enumerate_pixels()
+            .filter(|(_, _, p)| p[3] > 16)
+            .fold(None, |acc, (x, y, _)| {
+                Some(match acc {
+                    None => (x, y, x + 1, y + 1),
+                    Some((l, t, r, b)) => (l.min(x), t.min(y), r.max(x + 1), b.max(y + 1)),
+                })
+            });
+        let Some((l, t, r, b)) = bounds else {
+            eprintln!("aucun pixel visible après détourage");
+            std::process::exit(1);
+        };
+        let cutout = image::imageops::crop_imm(&img, l, t, r - l, b - t).to_image();
+        let scale = (512.0 / cutout.height() as f32).min(1.0);
+        let (w, h) = (
+            (cutout.width() as f32 * scale).round().max(1.0) as u32,
+            (cutout.height() as f32 * scale).round().max(1.0) as u32,
+        );
+        resize(&cutout, w, h).save(&a[3]).unwrap();
+        println!(
+            "détouré {}x{} puis ramené à {w}x{h}; pixels intérieurs recolorés {recolored}, durcis {hardened}",
+            r - l,
+            b - t
+        );
+        return;
+    }
     if a.len() < 5 {
         eprintln!("usage: atlas <dossier planches> <dossier assets> <src/atlas_meta.rs> <dossier aperçus>");
         std::process::exit(2);
@@ -519,7 +788,10 @@ fn main() {
             let objs = segment(&img, s.rows, s.objs.len(), s.file);
             let mut shown = Vec::new();
             for (o, names) in objs.iter().zip(s.objs) {
-                let (ow, oh) = ((o.img.width() as f32 * s.bake).round().max(1.0) as u32, (o.img.height() as f32 * s.bake).round().max(1.0) as u32);
+                let (ow, oh) = (
+                    (o.img.width() as f32 * s.bake).round().max(1.0) as u32,
+                    (o.img.height() as f32 * s.bake).round().max(1.0) as u32,
+                );
                 let small = resize(&o.img, ow, oh);
                 for n in *names {
                     small.save(assets.join(format!("{n}.png"))).unwrap();
@@ -527,7 +799,10 @@ fn main() {
                 println!("  {} -> {}x{}", names.join("+"), ow, oh);
                 shown.push(small);
             }
-            let (wh, dk) = (composite_on(&shown, [255, 255, 255], 1), composite_on(&shown, [30, 34, 48], 1));
+            let (wh, dk) = (
+                composite_on(&shown, [255, 255, 255], 1),
+                composite_on(&shown, [30, 34, 48], 1),
+            );
             let mut both = RgbaImage::new(wh.width(), wh.height() * 2);
             image::imageops::replace(&mut both, &wh, 0, 0);
             image::imageops::replace(&mut both, &dk, 0, wh.height() as i64);
@@ -550,13 +825,20 @@ fn main() {
     let comp = &find("santa_surprised").1[3];
     let split = COMPOSITE_SPLIT - comp.x0;
     let deer_comp_h = height_from(&comp.img, split) as f32;
-    let idle_h = find("deer_idle").1.iter().map(|r| r.img.height() as f32).sum::<f32>() / 6.0;
+    let idle_h = find("deer_idle")
+        .1
+        .iter()
+        .map(|r| r.img.height() as f32)
+        .sum::<f32>()
+        / 6.0;
     let rel_deer = deer_comp_h / idle_h;
     println!("père Noël debout (santa_land_4): {santa_h} px de planche; cheminée x{rel_santa:.3}");
     println!("renne composite: {deer_comp_h} px, renne idle moyen {idle_h:.0} px: x{rel_deer:.3}");
     // Décalage du renne dans santa_surprised_4 (centroïdes, px de la planche).
-    let suit_c = centroid_x(&comp.img, Mass::Suit, 0, split).expect("costume dans santa_surprised_4");
-    let fur_c = centroid_x(&comp.img, Mass::Fur, split, comp.img.width() as i32).expect("pelage dans santa_surprised_4");
+    let suit_c =
+        centroid_x(&comp.img, Mass::Suit, 0, split).expect("costume dans santa_surprised_4");
+    let fur_c = centroid_x(&comp.img, Mass::Fur, split, comp.img.width() as i32)
+        .expect("pelage dans santa_surprised_4");
     let deer_off = (fur_c - suit_c) * BAKE;
     println!("décalage du renne dans santa_surprised_4: {deer_off:.1} px (sortie)");
 
@@ -576,7 +858,16 @@ fn main() {
         for (i, f) in frames.iter().enumerate() {
             let w = f.img.width() as f32;
             let fur = centroid_x(&f.img, Mass::Fur, 0, i32::MAX);
-            let suit = centroid_x(&f.img, Mass::Suit, 0, if q.name == "santa_surprised" && i == 3 { split } else { i32::MAX });
+            let suit = centroid_x(
+                &f.img,
+                Mass::Suit,
+                0,
+                if q.name == "santa_surprised" && i == 3 {
+                    split
+                } else {
+                    i32::MAX
+                },
+            );
             let slot = (i as f32 + 0.5) * slot_w - f.x0 as f32;
             let ax = match q.anchor {
                 Anchor::Fur => fur.unwrap_or(w / 2.0),
@@ -585,12 +876,15 @@ fn main() {
                 Anchor::Left => 0.0,
                 Anchor::SlotLastFur => {
                     let last = frames.last().unwrap();
-                    let fl = centroid_x(&last.img, Mass::Fur, 0, i32::MAX).unwrap() + last.x0 as f32 - ((q.n as f32 - 0.5) * slot_w);
+                    let fl = centroid_x(&last.img, Mass::Fur, 0, i32::MAX).unwrap()
+                        + last.x0 as f32
+                        - ((q.n as f32 - 0.5) * slot_w);
                     slot + fl * (i as f32 / (q.n - 1) as f32)
                 }
                 Anchor::SlotFirstFur => {
                     let f0 = &frames[0];
-                    let ff = centroid_x(&f0.img, Mass::Fur, 0, i32::MAX).unwrap() + f0.x0 as f32 - 0.5 * slot_w;
+                    let ff = centroid_x(&f0.img, Mass::Fur, 0, i32::MAX).unwrap() + f0.x0 as f32
+                        - 0.5 * slot_w;
                     slot + ff * (1.0 - i as f32 / (q.n - 1) as f32)
                 }
             };
@@ -602,7 +896,10 @@ fn main() {
             }
             axs.push(ax);
         }
-        let bottoms: Vec<i32> = frames.iter().map(|f| f.y0 + f.img.height() as i32).collect();
+        let bottoms: Vec<i32> = frames
+            .iter()
+            .map(|f| f.y0 + f.img.height() as i32)
+            .collect();
         let ground = if q.clip {
             let mut b = bottoms.clone();
             b.sort();
@@ -612,9 +909,17 @@ fn main() {
         };
         let top = frames.iter().map(|f| f.y0).min().unwrap();
         let l = axs.iter().cloned().fold(0.0, f32::max).ceil() as i32;
-        let r = frames.iter().zip(&axs).map(|(f, ax)| f.img.width() as f32 - ax).fold(0.0, f32::max).ceil() as i32;
+        let r = frames
+            .iter()
+            .zip(&axs)
+            .map(|(f, ax)| f.img.width() as f32 - ax)
+            .fold(0.0, f32::max)
+            .ceil() as i32;
         let (cw, ch) = ((l + r) as u32, (ground - top) as u32);
-        let (ow, oh) = ((cw as f32 * scale).round().max(1.0) as u32, (ch as f32 * scale).round().max(1.0) as u32);
+        let (ow, oh) = (
+            (cw as f32 * scale).round().max(1.0) as u32,
+            (ch as f32 * scale).round().max(1.0) as u32,
+        );
         let mut out = Vec::new();
         for (n, (f, ax)) in frames.iter().zip(&axs).enumerate() {
             let mut c = RgbaImage::new(cw, ch);
@@ -626,15 +931,28 @@ fn main() {
                 }
             }
             let small = resize(&c, ow, oh);
-            let file = if q.n == 1 { format!("{}.png", q.name) } else { format!("{}_{}.png", q.name, n + 1) };
+            let file = if q.n == 1 {
+                format!("{}.png", q.name)
+            } else {
+                format!("{}_{}.png", q.name, n + 1)
+            };
             small.save(assets.join(file)).unwrap();
             out.push(small);
         }
         // Points utiles au dessin du traîneau (px des PNG): bout des rênes, et collier du renne de galop.
         if q.name == "sleigh" {
             let f = &frames[0].img;
-            let xmax = f.enumerate_pixels().filter(|(_, _, p)| p[3] > 128).map(|(x, _, _)| x).max().unwrap();
-            let ys: Vec<u32> = f.enumerate_pixels().filter(|(x, _, p)| *x + 3 >= xmax && p[3] > 128).map(|(_, y, _)| y).collect();
+            let xmax = f
+                .enumerate_pixels()
+                .filter(|(_, _, p)| p[3] > 128)
+                .map(|(x, _, _)| x)
+                .max()
+                .unwrap();
+            let ys: Vec<u32> = f
+                .enumerate_pixels()
+                .filter(|(x, _, p)| *x + 3 >= xmax && p[3] > 128)
+                .map(|(_, y, _)| y)
+                .collect();
             let yt = ys.iter().sum::<u32>() as f32 / ys.len() as f32;
             let k = ow as f32 / cw as f32;
             meta += &format!("/// Bout des rênes du traîneau (px du PNG sleigh.png).\npub(crate) const SLEIGH_TIP: (f32, f32) = ({:.1}, {:.1});\n", (xmax + 1) as f32 * k, yt * k);
@@ -645,7 +963,13 @@ fn main() {
                 let (ox, oy) = ((l - ax.round() as i32) as f32, (f.y0 - top) as f32);
                 let fx = centroid_x(&f.img, Mass::Fur, 0, i32::MAX).unwrap_or(0.0);
                 for (x, y, p) in f.img.enumerate_pixels() {
-                    if p[3] >= 200 && p[0] > 220 && p[1] > 150 && p[1] < 215 && p[2] < 90 && x as f32 > fx {
+                    if p[3] >= 200
+                        && p[0] > 220
+                        && p[1] > 150
+                        && p[1] < 215
+                        && p[2] < 90
+                        && x as f32 > fx
+                    {
                         sx += x as f32 + ox;
                         sy += y as f32 + oy;
                         n += 1.0;
@@ -659,14 +983,22 @@ fn main() {
         println!("  cadre {ow}x{oh}, ancre x={axo:.1}, échelle {scale:.3}");
         meta += &format!("#[allow(dead_code)]\npub(crate) const {}: SeqMeta = SeqMeta {{ frames: {}, w: {ow}.0, h: {oh}.0, ax: {axo:.1} }};\n", q.name.to_uppercase(), out.len());
         // Aperçu: fond blanc en haut, fond sombre en dessous, ×2.
-        let (wh, dk) = (composite_on(&out, [255, 255, 255], 2), composite_on(&out, [30, 34, 48], 2));
+        let (wh, dk) = (
+            composite_on(&out, [255, 255, 255], 2),
+            composite_on(&out, [30, 34, 48], 2),
+        );
         let mut both = RgbaImage::new(wh.width(), wh.height() * 2);
         image::imageops::replace(&mut both, &wh, 0, 0);
         image::imageops::replace(&mut both, &dk, 0, wh.height() as i64);
-        both.save(prev.join(format!("apercu_{}.png", q.name))).unwrap();
+        both.save(prev.join(format!("apercu_{}.png", q.name)))
+            .unwrap();
     }
     let blade = blades.iter().sum::<f32>() / blades.len().max(1) as f32;
-    println!("lame du chasse-neige: {blade:.1} px devant l'ancre (min {:?} max {:?})", blades.iter().cloned().fold(f32::MAX, f32::min), blades.iter().cloned().fold(0.0, f32::max));
+    println!(
+        "lame du chasse-neige: {blade:.1} px devant l'ancre (min {:?} max {:?})",
+        blades.iter().cloned().fold(f32::MAX, f32::min),
+        blades.iter().cloned().fold(0.0, f32::max)
+    );
     let santa_out = santa_h * BAKE;
     meta += &format!("/// Hauteur du père Noël debout (santa_land_4), px des PNG: ATLAS_K = 81 / cette valeur donne ≈ 81 px à l'écran (comme santa_walk).\npub(crate) const SANTA_STAND_H: f32 = {santa_out:.1};\n");
     meta += &format!("/// Décalage du renne par rapport au père Noël dans santa_surprised_4 (px des PNG).\npub(crate) const DEER_OFFSET_SURPRISED: f32 = {deer_off:.1};\n");

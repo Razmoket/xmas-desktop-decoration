@@ -14,7 +14,10 @@ pub(crate) struct Surface {
 
 unsafe extern "system" fn monitor_cb(hmon: HMONITOR, _: HDC, r: *mut RECT, lp: LPARAM) -> BOOL {
     let list = &mut *(lp.0 as *mut Vec<(RECT, bool)>);
-    let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+    let mut mi = MONITORINFO {
+        cbSize: std::mem::size_of::<MONITORINFO>() as u32,
+        ..Default::default()
+    };
     let primary = GetMonitorInfoW(hmon, &mut mi).as_bool() && mi.dwFlags & 1 != 0;
     list.push((*r, primary));
     BOOL(1)
@@ -24,7 +27,12 @@ unsafe extern "system" fn monitor_cb(hmon: HMONITOR, _: HDC, r: *mut RECT, lp: L
 fn monitors() -> Vec<(RECT, bool)> {
     let mut list: Vec<(RECT, bool)> = Vec::new();
     unsafe {
-        let _ = EnumDisplayMonitors(None, None, Some(monitor_cb), LPARAM(&mut list as *mut _ as isize));
+        let _ = EnumDisplayMonitors(
+            None,
+            None,
+            Some(monitor_cb),
+            LPARAM(&mut list as *mut _ as isize),
+        );
     }
     list
 }
@@ -41,7 +49,15 @@ impl App {
 
             let mut mons = monitors();
             if mons.is_empty() {
-                mons.push((RECT { left: 0, top: 0, right: GetSystemMetrics(SM_CXSCREEN), bottom: GetSystemMetrics(SM_CYSCREEN) }, true));
+                mons.push((
+                    RECT {
+                        left: 0,
+                        top: 0,
+                        right: GetSystemMetrics(SM_CXSCREEN),
+                        bottom: GetSystemMetrics(SM_CYSCREEN),
+                    },
+                    true,
+                ));
             }
             let class = w!("SneakyXmasOverlay");
             let (mut l, mut t, mut r, mut b) = (i32::MAX, i32::MAX, i32::MIN, i32::MIN);
@@ -55,7 +71,12 @@ impl App {
             for (m, _) in &mons {
                 let (w, h) = (m.right - m.left, m.bottom - m.top);
                 let hwnd = CreateWindowExW(
-                    WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_NOREDIRECTIONBITMAP,
+                    WS_EX_TOPMOST
+                        | WS_EX_TOOLWINDOW
+                        | WS_EX_TRANSPARENT
+                        | WS_EX_NOACTIVATE
+                        | WS_EX_LAYERED
+                        | WS_EX_NOREDIRECTIONBITMAP,
                     class,
                     w!("sneakyXmas"),
                     WS_POPUP,
@@ -69,7 +90,15 @@ impl App {
                     None,
                 )?;
                 // Garde-fou: l'overlay doit couvrir exactement son écran, quel que soit le DPI des autres écrans.
-                SetWindowPos(hwnd, None, m.left, m.top, w, h, SWP_NOZORDER | SWP_NOACTIVATE)?;
+                SetWindowPos(
+                    hwnd,
+                    None,
+                    m.left,
+                    m.top,
+                    w,
+                    h,
+                    SWP_NOZORDER | SWP_NOACTIVATE,
+                )?;
                 // L'overlay couvre tout l'écran: sans cette marque, l'explorateur le prend pour une application plein écran
                 // (SHQueryUserNotificationState = QUNS_BUSY), ce qui coupe les notifications et désactive les raccourcis
                 // des lanceurs qui s'effacent devant le plein écran (palette de commandes PowerToys…). À poser avant l'affichage.
@@ -79,7 +108,10 @@ impl App {
                     Height: h as u32,
                     Format: DXGI_FORMAT_B8G8R8A8_UNORM,
                     Stereo: false.into(),
-                    SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 0 },
+                    SampleDesc: DXGI_SAMPLE_DESC {
+                        Count: 1,
+                        Quality: 0,
+                    },
                     BufferUsage: DXGI_USAGE_RENDER_TARGET_OUTPUT,
                     BufferCount: 2,
                     Scaling: DXGI_SCALING_STRETCH,
@@ -87,7 +119,9 @@ impl App {
                     AlphaMode: DXGI_ALPHA_MODE_PREMULTIPLIED,
                     Flags: 0,
                 };
-                let swap = self.dxgi_factory.CreateSwapChainForComposition(&self.dxgi_dev, &desc, None)?;
+                let swap =
+                    self.dxgi_factory
+                        .CreateSwapChainForComposition(&self.dxgi_dev, &desc, None)?;
                 let target = self.dcomp.CreateTargetForHwnd(hwnd, true)?;
                 let visual = self.dcomp.CreateVisual()?;
                 visual.SetContent(&swap)?;
@@ -107,11 +141,21 @@ impl App {
             self.vy = t as f32;
             self.w = (r - l) as f32;
             self.h = (b - t) as f32;
-            self.pm = (prim.left as f32, prim.top as f32, prim.right as f32, prim.bottom as f32);
-            self.density = (mons.iter().map(|m| (m.0.right - m.0.left) as f32).sum::<f32>() / (prim.right - prim.left).max(1) as f32).max(1.0);
-            // La neige repart sur tout le bureau virtuel; les ancres sont recalculées au prochain tour.
+            self.pm = (
+                prim.left as f32,
+                prim.top as f32,
+                prim.right as f32,
+                prim.bottom as f32,
+            );
+            self.density = (mons
+                .iter()
+                .map(|m| (m.0.right - m.0.left) as f32)
+                .sum::<f32>()
+                / (prim.right - prim.left).max(1) as f32)
+                .max(1.0);
+            // Les particules repartent sur tout le bureau virtuel; les ancres sont recalculées au prochain tour.
             let (vx, vy, w, h) = (self.vx, self.vy, self.w, self.h);
-            for f in &mut self.flakes {
+            for f in &mut self.particles {
                 f.x = vx + self.rng.next() * w;
                 f.y = vy + self.rng.next() * h;
             }
@@ -127,10 +171,24 @@ impl App {
 
     /// Vrai si la disposition réelle des écrans diffère de celle des overlays existants.
     /// Windows diffuse `WM_SETTINGCHANGE` pour tout et n'importe quoi (thème, rafraîchissement d'une fenêtre...):
-    /// on ne reconstruit les overlays (et on ne perd la neige) que si les écrans ont vraiment changé.
+    /// on ne reconstruit les overlays que si les écrans ont vraiment changé.
     pub(crate) fn layout_changed(&self) -> bool {
-        let mut now: Vec<[i32; 4]> = monitors().iter().map(|(r, _)| [r.left, r.top, r.right, r.bottom]).collect();
-        let mut cur: Vec<[i32; 4]> = self.surfaces.iter().map(|s| [s.rect.0 as i32, s.rect.1 as i32, s.rect.2 as i32, s.rect.3 as i32]).collect();
+        let mut now: Vec<[i32; 4]> = monitors()
+            .iter()
+            .map(|(r, _)| [r.left, r.top, r.right, r.bottom])
+            .collect();
+        let mut cur: Vec<[i32; 4]> = self
+            .surfaces
+            .iter()
+            .map(|s| {
+                [
+                    s.rect.0 as i32,
+                    s.rect.1 as i32,
+                    s.rect.2 as i32,
+                    s.rect.3 as i32,
+                ]
+            })
+            .collect();
         now.sort();
         cur.sort();
         now != cur
@@ -147,6 +205,9 @@ impl App {
 
     /// Écran (rectangle) qui contient le point, dans le bureau virtuel.
     pub(crate) fn monitor_at(&self, x: f32, y: f32) -> Option<(f32, f32, f32, f32)> {
-        self.surfaces.iter().map(|s| s.rect).find(|r| x >= r.0 && x < r.2 && y >= r.1 && y < r.3)
+        self.surfaces
+            .iter()
+            .map(|s| s.rect)
+            .find(|r| x >= r.0 && x < r.2 && y >= r.1 && y < r.3)
     }
 }

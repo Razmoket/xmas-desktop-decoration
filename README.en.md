@@ -6,6 +6,8 @@
 
 sneakyXmas is a small resident app that lays a layer of winter magic over your desktop: snow falls and gently piles up on the taskbar and along the top edge of your windows, little Christmas scenes settle in like a miniature village, Santa strolls along the taskbar and his sleigh flies across the screen.
 
+The Razmoket fork adds an experimental Doctor Who theme with a time vortex, TARDIS appearances, and a command to summon it on demand. The Doctors, K9, and enemies are still to be added.
+
 It stays out of your way: clicks go straight through, and as soon as a movie or a game goes fullscreen, everything disappears without disturbing it. ❄️
 
 ---
@@ -37,6 +39,7 @@ Right-click the notification area icon:
 | Menu | Choices |
 |---|---|
 | **Christmas mode** | turns everything on or off |
+| **Theme** | Christmas · Doctor Who |
 | **Snow** | None · Light · Normal · Heavy |
 | **Decorations** | shows or hides the scenes |
 | **Automatic Santa and sleigh** | or launched on demand |

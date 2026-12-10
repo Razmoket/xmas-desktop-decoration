@@ -2,6 +2,8 @@
 use crate::prelude::*;
 
 pub(crate) struct Sprites {
+    /// Illustration détourée du TARDIS, commune à toutes ses apparitions.
+    pub(crate) tardis: ID2D1Bitmap1,
     pub(crate) deer: [ID2D1Bitmap1; 4],
     pub(crate) sleigh: ID2D1Bitmap1,
     pub(crate) trees: [ID2D1Bitmap1; 3],
@@ -23,14 +25,26 @@ pub(crate) struct Sprites {
     pub(crate) ico: Vec<ID2D1Bitmap1>,
 }
 
-pub(crate) fn load_bitmap(ctx: &ID2D1DeviceContext, wic: &IWICImagingFactory, data: &[u8]) -> Result<ID2D1Bitmap1> {
+pub(crate) fn load_bitmap(
+    ctx: &ID2D1DeviceContext,
+    wic: &IWICImagingFactory,
+    data: &[u8],
+) -> Result<ID2D1Bitmap1> {
     unsafe {
         let stream = wic.CreateStream()?;
         stream.InitializeFromMemory(data)?;
-        let dec = wic.CreateDecoderFromStream(&stream, std::ptr::null(), WICDecodeMetadataCacheOnDemand)?;
+        let dec =
+            wic.CreateDecoderFromStream(&stream, std::ptr::null(), WICDecodeMetadataCacheOnDemand)?;
         let frame = dec.GetFrame(0)?;
         let conv = wic.CreateFormatConverter()?;
-        conv.Initialize(&frame, &GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, None, 0.0, WICBitmapPaletteTypeCustom)?;
+        conv.Initialize(
+            &frame,
+            &GUID_WICPixelFormat32bppPBGRA,
+            WICBitmapDitherTypeNone,
+            None,
+            0.0,
+            WICBitmapPaletteTypeCustom,
+        )?;
         ctx.CreateBitmapFromWicBitmap(&conv, None)
     }
 }
@@ -38,9 +52,11 @@ pub(crate) fn load_bitmap(ctx: &ID2D1DeviceContext, wic: &IWICImagingFactory, da
 impl Sprites {
     pub(crate) unsafe fn load(ctx: &ID2D1DeviceContext) -> Result<Sprites> {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
-        let wic: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)?;
+        let wic: IWICImagingFactory =
+            CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)?;
         let l = |d: &[u8]| load_bitmap(ctx, &wic, d);
         Ok(Sprites {
+            tardis: l(include_bytes!("../assets/tardis.png"))?,
             deer: [
                 l(include_bytes!("../assets/reindeer_1.png"))?,
                 l(include_bytes!("../assets/reindeer_2.png"))?,
@@ -192,4 +208,3 @@ impl Sprites {
         })
     }
 }
-
