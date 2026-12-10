@@ -6,6 +6,23 @@ impl App {
         self.active && self.surfaces.iter().any(|s| !s.hidden)
     }
 
+    /// Mémorise qu'un Ange ou le Silence est passé hors de vue, même pendant le plein écran.
+    fn mark_hidden_enemy(&mut self) {
+        if let Some(enemy) = self.enemy.as_mut() {
+            if matches!(enemy.kind, EnemyKind::WeepingAngel | EnemyKind::Silence) {
+                let behind_window = covered(&self.wins, enemy.z, enemy.x, enemy.y - 70.0);
+                let behind_fullscreen = self.surfaces.iter().any(|s| {
+                    s.hidden
+                        && enemy.x >= s.rect.0
+                        && enemy.x < s.rect.2
+                        && enemy.y >= s.rect.1
+                        && enemy.y < s.rect.3
+                });
+                enemy.unseen |= behind_window || behind_fullscreen;
+            }
+        }
+    }
+
     /// Nombre de particules actives, multiplié par la surface totale des écrans.
     pub(crate) fn particle_count(&self) -> usize {
         ((PARTICLE_COUNTS[self.cfg.particles.min(3)] as f32 * self.density) as usize)
@@ -238,6 +255,9 @@ impl App {
             }
         }
         if !self.is_rendering() {
+            if self.cfg.theme == Theme::DoctorWho {
+                self.mark_hidden_enemy();
+            }
             self.abandon_activity();
             self.pending = None;
             return;

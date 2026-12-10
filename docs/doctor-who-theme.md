@@ -34,7 +34,7 @@ Daleks, Cybermen, Anges Pleureurs et Silence ont une première apparition commun
 1. Stabiliser le choix de thème et l'ambiance du vortex sans modifier le mode Noël — terminé.
 2. Ajouter le TARDIS et K9 comme premières apparitions — terminé.
 3. Ajouter les Docteurs et les premiers ennemis — terminé.
-4. Donner aux Anges Pleureurs et au Silence leurs comportements distinctifs.
+4. Donner aux Anges Pleureurs et au Silence leurs comportements distinctifs — première version terminée.
 5. Ajouter des réglages propres au thème seulement si les premières illustrations montrent qu'ils sont utiles.
 
 ## Direction visuelle
