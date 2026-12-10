@@ -26,8 +26,8 @@ Les dix-sept silhouettes sont en place : les Docteurs 1 à 15, le Docteur de la 
 Daleks, Cybermen, Anges Pleureurs et Silence ont une première apparition commune, courte et aléatoire, avec une commande pour déclencher une rencontre. Autres apparitions possibles ensuite : Sontariens, Judoon, Ood, Vashta Nerada ou le Maître.
 
 - Enrichir les comportements des Daleks et Cybermen (déplacement, répliques courtes).
-- Les Anges Pleureurs peuvent changer de pose uniquement lorsque leur écran est masqué ou qu'on change de fenêtre ; ce sera une règle de mise en scène, pas du suivi du regard.
-- Le Silence peut disparaître lors d'un changement de fenêtre puis réapparaître ailleurs.
+- L'Ange Pleureur reste parfaitement immobile lorsqu'il est visible. Si une fenêtre ou un écran plein format le masque, il réapparaît à un autre endroit lorsqu'il est de nouveau visible.
+- Le Silence disparaît lorsqu'une fenêtre le masque, puis réapparaît ailleurs au changement de fenêtre.
 
 ## Ordre de réalisation
 

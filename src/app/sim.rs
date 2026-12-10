@@ -562,50 +562,94 @@ impl App {
     }
 
     fn update_enemy(&mut self, dt: f32) {
+        let mut relocate_from = None;
+        let mut expired = false;
         if let Some(enemy) = self.enemy.as_mut() {
-            enemy.age += dt;
-            if enemy.age >= 10.0 {
-                self.enemy = None;
+            let special = matches!(enemy.kind, EnemyKind::WeepingAngel | EnemyKind::Silence);
+            let hidden_by_window = covered(&self.wins, enemy.z, enemy.x, enemy.y - 70.0);
+            let hidden_by_fullscreen = self.surfaces.iter().any(|s| {
+                s.hidden
+                    && enemy.x >= s.rect.0
+                    && enemy.x < s.rect.2
+                    && enemy.y >= s.rect.1
+                    && enemy.y < s.rect.3
+            });
+            let hidden_now = hidden_by_window || hidden_by_fullscreen;
+            if special && hidden_now {
+                enemy.unseen = true;
+            } else if special && enemy.unseen {
+                relocate_from = Some((enemy.x, enemy.y));
+            }
+            if !special || !enemy.unseen {
+                enemy.age += dt;
+            }
+            expired = enemy.age >= 10.0;
+        }
+        if expired {
+            self.enemy = None;
+        } else if let Some(origin) = relocate_from {
+            if let Some((x, y, z)) = self.random_taskbar_spot(Some(origin)) {
+                if let Some(enemy) = self.enemy.as_mut() {
+                    enemy.x = x;
+                    enemy.y = y;
+                    enemy.z = z;
+                    enemy.unseen = false;
+                }
             }
         }
         if self.enemy.is_some() || (!self.enemy_requested && self.t < self.next_enemy) {
             return;
         }
         self.enemy_requested = false;
+        let kind = match (self.rng.next() * 4.0) as usize {
+            0 => EnemyKind::Dalek,
+            1 => EnemyKind::Cyberman,
+            2 => EnemyKind::WeepingAngel,
+            _ => EnemyKind::Silence,
+        };
+        if let Some((x, y, z)) = self.random_taskbar_spot(None) {
+            self.enemy = Some(EnemyAppearance {
+                kind,
+                x,
+                y,
+                age: 0.0,
+                z,
+                unseen: false,
+            });
+        }
+        self.next_enemy =
+            self.t + (180.0 + self.rng.next() * 180.0) * FREQ_MUL[self.cfg.freq.min(2)];
+    }
+
+    /// Choisit un point visible sur une barre des tâches, éventuellement éloigné d'une apparition.
+    fn random_taskbar_spot(&mut self, avoid: Option<(f32, f32)>) -> Option<(f32, f32, Option<usize>)> {
         let bars: Vec<(f32, f32, f32, Option<usize>)> = self
             .anchors
             .iter()
             .filter(|(key, anchor)| **key <= 0 && anchor.present() && anchor.r - anchor.l > 300.0)
             .map(|(_, anchor)| (anchor.l, anchor.r, anchor.t, anchor.z))
             .collect();
-        for _ in 0..bars.len().min(8) {
+        for _ in 0..bars.len().min(12) {
             if bars.is_empty() {
-                break;
+                return None;
             }
             let i = (self.rng.next() * bars.len() as f32) as usize % bars.len();
-            let (left, right, y, z) = bars[i];
+            let (left, right, base_y, z) = bars[i];
             let x = left + 120.0 + self.rng.next() * (right - left - 240.0);
+            let y = base_y + 1.0;
             let visible = self.surfaces.iter().any(|s| {
                 !s.hidden && x >= s.rect.0 && x <= s.rect.2 && y >= s.rect.1 && y <= s.rect.3
             });
-            if visible && !covered(&self.wins, z, x, y - 70.0) {
-                self.enemy = Some(EnemyAppearance {
-                    kind: match (self.rng.next() * 4.0) as usize {
-                        0 => EnemyKind::Dalek,
-                        1 => EnemyKind::Cyberman,
-                        2 => EnemyKind::WeepingAngel,
-                        _ => EnemyKind::Silence,
-                    },
-                    x,
-                    y: y + 1.0,
-                    age: 0.0,
-                    z,
-                });
-                break;
+            let far_enough = avoid.map_or(true, |(ox, oy)| {
+                let dx = x - ox;
+                let dy = y - oy;
+                dx * dx + dy * dy >= 220.0 * 220.0
+            });
+            if visible && far_enough && !covered(&self.wins, z, x, y - 70.0) {
+                return Some((x, y, z));
             }
         }
-        self.next_enemy =
-            self.t + (180.0 + self.rng.next() * 180.0) * FREQ_MUL[self.cfg.freq.min(2)];
+        None
     }
 
     fn update_doctor(&mut self, dt: f32) {

@@ -415,11 +415,28 @@ impl App {
         } else {
             1.0
         };
-        if opacity <= 0.0 || covered(&self.wins, enemy.z, enemy.x, enemy.y - h * 0.5) {
+        if enemy.unseen
+            || opacity <= 0.0
+            || covered(&self.wins, enemy.z, enemy.x, enemy.y - h * 0.5)
+        {
             return;
         }
-        let bob = (self.t * 2.8).sin() * 1.2;
-        self.draw_h(bitmap, enemy.x, enemy.y + bob, h, opacity);
+        if matches!(enemy.kind, EnemyKind::WeepingAngel) {
+            let size = bitmap.GetPixelSize();
+            let scale = h / size.height as f32;
+            self.place(enemy.x, enemy.y, scale, scale);
+            self.spr_op(
+                bitmap,
+                -(size.width as f32) * 0.5,
+                -(size.height as f32),
+                1.0,
+                opacity,
+            );
+            self.reset();
+        } else {
+            let bob = (self.t * 2.8).sin() * 1.2;
+            self.draw_h(bitmap, enemy.x, enemy.y + bob, h, opacity);
+        }
     }
 
     unsafe fn draw_doctor(&self, doctor: &DoctorAppearance) {
