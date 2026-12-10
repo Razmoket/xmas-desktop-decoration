@@ -8,7 +8,7 @@ Ajouter un thème Doctor Who sélectionnable dans le menu, en conservant le mode
 
 Le thème Doctor Who remplace les flocons et leur accumulation par un vortex temporel : particules bleues, cyan et blanches en orbite lente, avec de courtes traînées lumineuses. L'intensité garde les choix Aucune, Légère, Normale et Forte. Il n'y a pas de tas sur les fenêtres ou la barre des tâches.
 
-État actuel : le sélecteur de thème, l'effet de particules, une apparition animée du TARDIS et la commande pour l'appeler manuellement sont implémentés. Les scènes du village, les activités du Père Noël et les restes de neige ne sont pas dessinés dans ce thème ; ils restent mémorisés pour retrouver le mode Noël tel qu'il était.
+État actuel : le sélecteur de thème, l'effet de particules, les apparitions animées du TARDIS et de K9, et leurs commandes manuelles sont implémentés. Les scènes du village, les activités du Père Noël et les restes de neige ne sont pas dessinés dans ce thème ; ils restent mémorisés pour retrouver le mode Noël tel qu'il était.
 
 ## Personnages et apparitions à créer
 
@@ -18,7 +18,7 @@ Prévoir une série de petites illustrations cohérentes et lisibles à l'échel
 
 ### Compagnons
 
-- K9 : patrouille sur la barre des tâches et peut suivre un Docteur.
+- K9 : patrouille déjà implémentée sur la barre des tâches, avec commande manuelle. L'interaction avec un Docteur viendra avec les personnages.
 - Le TARDIS : arrivée avec flash bleu, présence courte, puis départ dans le vortex. Il doit être l'apparition centrale du thème.
 
 ### Ennemis et clins d'œil
@@ -33,7 +33,7 @@ Priorité aux Daleks, Cybermen, Anges Pleureurs et Silence. Autres apparitions p
 ## Ordre de réalisation
 
 1. Stabiliser le choix de thème et l'ambiance du vortex sans modifier le mode Noël.
-2. Ajouter le TARDIS et K9 comme premières apparitions animées.
+2. Ajouter le TARDIS et K9 comme premières apparitions animées — terminé.
 3. Ajouter un sous-ensemble de Docteurs bien reconnaissables, puis compléter la collection.
 4. Ajouter les ennemis avec une fréquence faible et des apparitions brèves.
 5. Ajouter des réglages propres au thème seulement si les premières illustrations montrent qu'ils sont utiles.

@@ -375,6 +375,32 @@ impl App {
         self.draw_h(&self.spr.tardis, tardis.x, y, h, opacity);
     }
 
+    unsafe fn draw_k9(&self, k9: &K9Appearance) {
+        let h = 54.0;
+        let opacity = if k9.age < 0.8 {
+            k9.age / 0.8
+        } else if k9.age > 14.0 {
+            ((16.0 - k9.age) / 2.0).clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        if opacity <= 0.0 || covered(&self.wins, k9.z, k9.x, k9.y - h * 0.5) {
+            return;
+        }
+        let size = self.spr.k9.GetPixelSize();
+        let scale = h / size.height as f32;
+        let bob = (self.t * 6.0).sin() * 1.1;
+        self.place(k9.x, k9.y + bob, k9.dir * scale, scale);
+        self.spr_op(
+            &self.spr.k9,
+            -(size.width as f32) * 0.5,
+            -(size.height as f32),
+            1.0,
+            opacity,
+        );
+        self.reset();
+    }
+
     /// Père Noël: marche (cycle selon `dist`) ou salut; `k_mul` et `op` pour l'apparition en fondu/réduction.
     pub(crate) unsafe fn draw_santa(
         &self,
@@ -668,6 +694,11 @@ impl App {
             if let Some(tardis) = &self.tardis {
                 if tardis.x > vl - 250.0 && tardis.x < vr + 250.0 {
                     self.draw_tardis(tardis);
+                }
+            }
+            if let Some(k9) = &self.k9 {
+                if k9.x > vl - 250.0 && k9.x < vr + 250.0 {
+                    self.draw_k9(k9);
                 }
             }
         }

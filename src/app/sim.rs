@@ -410,6 +410,7 @@ impl App {
             self.pending = None;
             self.sleigh = None;
             self.update_tardis(dt);
+            self.update_k9(dt);
             return;
         }
         self.update_activity(dt);
@@ -507,6 +508,55 @@ impl App {
         }
         self.next_tardis =
             self.t + (210.0 + self.rng.next() * 210.0) * FREQ_MUL[self.cfg.freq.min(2)];
+    }
+
+    fn update_k9(&mut self, dt: f32) {
+        if let Some(k9) = self.k9.as_mut() {
+            k9.age += dt;
+            k9.x += k9.dir * 82.0 * dt;
+            if k9.x < k9.left || k9.x > k9.right {
+                k9.dir = -k9.dir;
+                k9.x = k9.x.clamp(k9.left, k9.right);
+            }
+            if k9.age >= 16.0 {
+                self.k9 = None;
+            }
+        }
+        if self.k9.is_some() || (!self.k9_requested && self.t < self.next_k9) {
+            return;
+        }
+        self.k9_requested = false;
+        let bars: Vec<(f32, f32, f32, Option<usize>)> = self
+            .anchors
+            .iter()
+            .filter(|(key, anchor)| **key <= 0 && anchor.present() && anchor.r - anchor.l > 300.0)
+            .map(|(_, anchor)| (anchor.l, anchor.r, anchor.t, anchor.z))
+            .collect();
+        for _ in 0..bars.len().min(8) {
+            if bars.is_empty() {
+                break;
+            }
+            let i = (self.rng.next() * bars.len() as f32) as usize % bars.len();
+            let (left, right, y, z) = bars[i];
+            let dir = if self.rng.next() < 0.5 { -1.0 } else { 1.0 };
+            let x = if dir > 0.0 { left + 50.0 } else { right - 50.0 };
+            let visible = self.surfaces.iter().any(|s| {
+                !s.hidden && x >= s.rect.0 && x <= s.rect.2 && y >= s.rect.1 && y <= s.rect.3
+            });
+            if visible && !covered(&self.wins, z, x, y - 25.0) {
+                self.k9 = Some(K9Appearance {
+                    x,
+                    y: y + 1.0,
+                    age: 0.0,
+                    dir,
+                    left: left + 40.0,
+                    right: right - 40.0,
+                    z,
+                });
+                break;
+            }
+        }
+        self.next_k9 = self.t + (75.0 + self.rng.next() * 90.0) * FREQ_MUL[self.cfg.freq.min(2)];
     }
 
     pub(crate) fn sleigh_y(&self) -> f32 {

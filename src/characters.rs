@@ -19,6 +19,17 @@ pub(crate) struct TardisAppearance {
     pub(crate) z: Option<usize>,
 }
 
+/// Patrouille de K9 le long d'une barre des tâches.
+pub(crate) struct K9Appearance {
+    pub(crate) x: f32,
+    pub(crate) y: f32,
+    pub(crate) age: f32,
+    pub(crate) dir: f32,
+    pub(crate) left: f32,
+    pub(crate) right: f32,
+    pub(crate) z: Option<usize>,
+}
+
 pub(crate) const SANTA_K: f32 = 81.0 / SANTA_WALK.h; // père Noël (images de marche): ≈ 81 px de haut à l'écran
 pub(crate) const SANTA_STRIDE: f32 = 80.0; // distance parcourue pendant un cycle complet de 8 images
 pub(crate) const SANTA_SPEED: f32 = 120.0;

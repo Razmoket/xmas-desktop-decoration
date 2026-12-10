@@ -4,6 +4,8 @@ use crate::prelude::*;
 pub(crate) struct Sprites {
     /// Illustration détourée du TARDIS, commune à toutes ses apparitions.
     pub(crate) tardis: ID2D1Bitmap1,
+    /// Illustration détourée de K9.
+    pub(crate) k9: ID2D1Bitmap1,
     pub(crate) deer: [ID2D1Bitmap1; 4],
     pub(crate) sleigh: ID2D1Bitmap1,
     pub(crate) trees: [ID2D1Bitmap1; 3],
@@ -57,6 +59,7 @@ impl Sprites {
         let l = |d: &[u8]| load_bitmap(ctx, &wic, d);
         Ok(Sprites {
             tardis: l(include_bytes!("../assets/tardis.png"))?,
+            k9: l(include_bytes!("../assets/k9.png"))?,
             deer: [
                 l(include_bytes!("../assets/reindeer_1.png"))?,
                 l(include_bytes!("../assets/reindeer_2.png"))?,
