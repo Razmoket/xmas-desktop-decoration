@@ -501,7 +501,9 @@ impl App {
         if expired {
             self.tardis = None;
         }
-        if self.tardis.is_some() || (!self.tardis_requested && self.t < self.next_tardis) {
+        if self.tardis.is_some()
+            || (!self.tardis_requested && (!self.cfg.auto_chars || self.t < self.next_tardis))
+        {
             return;
         }
         self.tardis_requested = false;
@@ -556,7 +558,9 @@ impl App {
                 self.k9 = None;
             }
         }
-        if self.k9.is_some() || (!self.k9_requested && self.t < self.next_k9) {
+        if self.k9.is_some()
+            || (!self.k9_requested && (!self.cfg.auto_chars || self.t < self.next_k9))
+        {
             return;
         }
         self.k9_requested = false;
@@ -646,7 +650,9 @@ impl App {
                 }
             }
         }
-        if self.enemy.is_some() || (!self.enemy_requested && self.t < self.next_enemy) {
+        if self.enemy.is_some()
+            || (!self.enemy_requested && (!self.cfg.auto_chars || self.t < self.next_enemy))
+        {
             return;
         }
         self.enemy_requested = false;
@@ -714,7 +720,9 @@ impl App {
                 self.doctor = None;
             }
         }
-        if self.doctor.is_some() || (!self.doctor_requested && self.t < self.next_doctor) {
+        if self.doctor.is_some()
+            || (!self.doctor_requested && (!self.cfg.auto_chars || self.t < self.next_doctor))
+        {
             return;
         }
         self.doctor_requested = false;

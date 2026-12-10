@@ -8,7 +8,7 @@ Ajouter un thème Doctor Who sélectionnable dans le menu, en conservant le mode
 
 Le thème Doctor Who remplace les flocons et leur accumulation par un vortex temporel : particules bleues, cyan et blanches en orbite lente, avec de courtes traînées lumineuses. L'intensité garde les choix Aucune, Légère, Normale et Forte. Il n'y a pas de tas sur les fenêtres ou la barre des tâches.
 
-État actuel : le sélecteur de thème, le vortex, les apparitions du TARDIS et de K9, les rencontres aléatoires ou manuelles des quatre ennemis principaux, et les Docteurs 1 à 15 avec le Docteur de la Guerre et le Docteur Fugitive sont implémentés. Les scènes du village, les activités du Père Noël et les restes de neige ne sont pas dessinés dans ce thème ; ils restent mémorisés pour retrouver le mode Noël tel qu'il était.
+État actuel : le sélecteur de thème, le vortex, les apparitions du TARDIS et de K9, les rencontres aléatoires ou manuelles des quatre ennemis principaux, et les Docteurs 1 à 15 avec le Docteur de la Guerre et le Docteur Fugitive sont implémentés. Le menu permet de régler la fréquence et de couper les apparitions automatiques tout en gardant les commandes manuelles. Les scènes du village, les activités du Père Noël et les restes de neige ne sont pas dessinés dans ce thème ; ils restent mémorisés pour retrouver le mode Noël tel qu'il était.
 
 ## Personnages et apparitions à créer
 

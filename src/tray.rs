@@ -153,6 +153,7 @@ pub(crate) fn show_menu(hwnd: HWND, cfg: Settings) {
             let _ = AppendMenuW(menu, MF_STRING, ID_DOCTOR, w!("Faire passer un Docteur"));
             let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
             let _ = AppendMenuW(menu, MF_POPUP, ambience.0 as usize, w!("Vortex temporel"));
+            let _ = AppendMenuW(menu, MF_POPUP, auto.0 as usize, w!("Apparitions automatiques"));
         }
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
         let _ = AppendMenuW(
@@ -196,15 +197,21 @@ pub(crate) fn show_menu(hwnd: HWND, cfg: Settings) {
             );
         }
 
-        // Passages automatiques : activation, puis fréquence
-        let _ = AppendMenuW(
-            auto,
-            chk(cfg.auto_chars),
-            ID_AUTO,
-            w!("Père Noël et traîneau"),
-        );
-        let _ = AppendMenuW(auto, MF_SEPARATOR, 0, None);
-        header(auto, w!("Fréquence"));
+        // Apparitions automatiques propres au thème actif.
+        if cfg.theme == Theme::Christmas {
+            let _ = AppendMenuW(
+                auto,
+                chk(cfg.auto_chars),
+                ID_AUTO,
+                w!("Père Noël et traîneau"),
+            );
+            let _ = AppendMenuW(auto, MF_SEPARATOR, 0, None);
+            header(auto, w!("Fréquence"));
+        } else {
+            let _ = AppendMenuW(auto, chk(cfg.auto_chars), ID_AUTO, w!("Activer les apparitions"));
+            let _ = AppendMenuW(auto, MF_SEPARATOR, 0, None);
+            header(auto, w!("Fréquence des apparitions"));
+        }
         radio_items(
             auto,
             ID_FREQ0,
