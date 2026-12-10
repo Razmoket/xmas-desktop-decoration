@@ -6,7 +6,7 @@
 
 sneakyXmas est une petite application résidente qui pose par-dessus ton bureau une couche de magie hivernale : la neige tombe, s'accumule doucement sur la barre des tâches et sur le bord de tes fenêtres, des petites scènes de Noël s'installent comme dans un village miniature, le Père Noël se promène sur la barre des tâches et son traîneau traverse l'écran.
 
-Le fork Razmoket ajoute un thème Doctor Who expérimental : vortex temporel, apparitions du TARDIS, de K9, des Daleks et des Cybermen, avec des commandes pour les appeler. Les Docteurs, les Anges Pleureurs et le Silence restent à intégrer.
+Le fork Razmoket ajoute un thème Doctor Who expérimental : vortex temporel, apparitions du TARDIS, de K9, des Daleks et des Cybermen, avec des commandes pour les appeler. Quatre Docteurs sont déjà reconnaissables (1, 4, 10 et 11) ; les autres incarnations, les Anges Pleureurs et le Silence restent à intégrer.
 
 Elle est discrète : les clics passent au travers, et dès qu'un film ou un jeu passe en plein écran, tout disparaît sans le perturber. ❄️
 

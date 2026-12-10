@@ -412,6 +412,7 @@ impl App {
             self.update_tardis(dt);
             self.update_k9(dt);
             self.update_enemy(dt);
+            self.update_doctor(dt);
             return;
         }
         self.update_activity(dt);
@@ -604,6 +605,48 @@ impl App {
         }
         self.next_enemy =
             self.t + (180.0 + self.rng.next() * 180.0) * FREQ_MUL[self.cfg.freq.min(2)];
+    }
+
+    fn update_doctor(&mut self, dt: f32) {
+        if let Some(doctor) = self.doctor.as_mut() {
+            doctor.age += dt;
+            if doctor.age >= 12.0 {
+                self.doctor = None;
+            }
+        }
+        if self.doctor.is_some() || (!self.doctor_requested && self.t < self.next_doctor) {
+            return;
+        }
+        self.doctor_requested = false;
+        let bars: Vec<(f32, f32, f32, Option<usize>)> = self
+            .anchors
+            .iter()
+            .filter(|(key, anchor)| **key <= 0 && anchor.present() && anchor.r - anchor.l > 300.0)
+            .map(|(_, anchor)| (anchor.l, anchor.r, anchor.t, anchor.z))
+            .collect();
+        for _ in 0..bars.len().min(8) {
+            if bars.is_empty() {
+                break;
+            }
+            let i = (self.rng.next() * bars.len() as f32) as usize % bars.len();
+            let (left, right, y, z) = bars[i];
+            let x = left + 110.0 + self.rng.next() * (right - left - 220.0);
+            let visible = self.surfaces.iter().any(|s| {
+                !s.hidden && x >= s.rect.0 && x <= s.rect.2 && y >= s.rect.1 && y <= s.rect.3
+            });
+            if visible && !covered(&self.wins, z, x, y - 70.0) {
+                self.doctor = Some(DoctorAppearance {
+                    index: (self.rng.next() * 4.0) as usize,
+                    x,
+                    y: y + 1.0,
+                    age: 0.0,
+                    z,
+                });
+                break;
+            }
+        }
+        self.next_doctor =
+            self.t + (110.0 + self.rng.next() * 110.0) * FREQ_MUL[self.cfg.freq.min(2)];
     }
 
     pub(crate) fn sleigh_y(&self) -> f32 {

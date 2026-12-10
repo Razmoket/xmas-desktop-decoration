@@ -420,6 +420,26 @@ impl App {
         self.draw_h(bitmap, enemy.x, enemy.y + bob, h, opacity);
     }
 
+    unsafe fn draw_doctor(&self, doctor: &DoctorAppearance) {
+        let opacity = if doctor.age < 0.8 {
+            doctor.age / 0.8
+        } else if doctor.age > 10.0 {
+            ((12.0 - doctor.age) / 2.0).clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        if opacity <= 0.0 || covered(&self.wins, doctor.z, doctor.x, doctor.y - 50.0) {
+            return;
+        }
+        self.draw_h(
+            &self.spr.doctors[doctor.index],
+            doctor.x,
+            doctor.y,
+            90.0,
+            opacity,
+        );
+    }
+
     /// Père Noël: marche (cycle selon `dist`) ou salut; `k_mul` et `op` pour l'apparition en fondu/réduction.
     pub(crate) unsafe fn draw_santa(
         &self,
@@ -723,6 +743,11 @@ impl App {
             if let Some(enemy) = &self.enemy {
                 if enemy.x > vl - 250.0 && enemy.x < vr + 250.0 {
                     self.draw_enemy(enemy);
+                }
+            }
+            if let Some(doctor) = &self.doctor {
+                if doctor.x > vl - 250.0 && doctor.x < vr + 250.0 {
+                    self.draw_doctor(doctor);
                 }
             }
         }

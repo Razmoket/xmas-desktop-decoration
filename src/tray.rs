@@ -14,6 +14,7 @@ pub(crate) const ID_SLEIGH: usize = 1004;
 pub(crate) const ID_TARDIS: usize = 1005;
 pub(crate) const ID_K9: usize = 1006;
 pub(crate) const ID_ENEMY: usize = 1007;
+pub(crate) const ID_DOCTOR: usize = 1008;
 pub(crate) const ID_PARTICLE0: usize = 1010; // 1010..=1013: intensité des particules
 pub(crate) const ID_DECOR: usize = 1020;
 pub(crate) const ID_AUTO: usize = 1021;
@@ -149,6 +150,7 @@ pub(crate) fn show_menu(hwnd: HWND, cfg: Settings) {
             let _ = AppendMenuW(menu, MF_STRING, ID_TARDIS, w!("Faire apparaître le TARDIS"));
             let _ = AppendMenuW(menu, MF_STRING, ID_K9, w!("Faire passer K9"));
             let _ = AppendMenuW(menu, MF_STRING, ID_ENEMY, w!("Faire apparaître un ennemi"));
+            let _ = AppendMenuW(menu, MF_STRING, ID_DOCTOR, w!("Faire passer un Docteur"));
             let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
             let _ = AppendMenuW(menu, MF_POPUP, ambience.0 as usize, w!("Vortex temporel"));
         }
@@ -335,6 +337,9 @@ fn handle_command(app: &mut App, id: usize) {
             app.enemy = None;
             app.enemy_requested = false;
             app.next_enemy = app.t + 30.0;
+            app.doctor = None;
+            app.doctor_requested = false;
+            app.next_doctor = app.t + 25.0;
         }
         ID_TOGGLE => {
             app.active = !app.active;
@@ -373,6 +378,7 @@ fn handle_command(app: &mut App, id: usize) {
         ID_TARDIS => app.tardis_requested = true,
         ID_K9 => app.k9_requested = true,
         ID_ENEMY => app.enemy_requested = true,
+        ID_DOCTOR => app.doctor_requested = true,
         _ => {}
     }
 }
